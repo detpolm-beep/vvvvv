@@ -3534,6 +3534,9 @@ img {
     <button class="tnav-btn" id="tnav-lessons" onclick="switchTeacherTab('lessons')">
       <i class="fas fa-book-open"></i> Darslar
     </button>
+    <button class="tnav-btn" id="tnav-offers" onclick="switchTeacherTab('offers')">
+      <i class="fas fa-gift"></i> Mukofotlar
+    </button>
   </div>
 
   <div class="teacher-main-wrap">
@@ -3795,6 +3798,15 @@ img {
       <div id="teacher-coin-podium-wrap"></div>
       <!-- To'liq Coin Leaderboard ro'yxati -->
       <div id="teacher-coin-leaderboard-wrap" class="coin-leaderboard-table-wrap"></div>
+    </div>
+
+    <!-- ===== OFFERS TAB ===== -->
+    <div id="tab-content-offers" style="display:none">
+      <div class="students-top-row">
+        <h2 class="page-title"><i class="fas fa-gift"></i> Mukofotlar</h2>
+        <button class="btn-add-student" onclick="createOffer()"><i class="fas fa-plus"></i> Yangi mukofot</button>
+      </div>
+      <div id="offers-list"></div>
     </div>
 
     <!-- ===== LESSONS TAB ===== -->
@@ -4244,6 +4256,9 @@ img {
         <button class="s-tab" id="stab-lessons" onclick="switchStudentTab('lessons')">
           <i class="fas fa-book-open"></i> Darslar
         </button>
+        <button class="s-tab" id="stab-offers" onclick="switchStudentTab('offers')">
+          <i class="fas fa-gift"></i> Mukofotlar
+        </button>
       </div>
     </div>
 
@@ -4422,6 +4437,16 @@ img {
           </div>
         </div>
 
+      </div>
+    </div>
+
+    <!-- OFFERS tab -->
+    <div id="s-tab-offers" class="student-tab-content">
+      <div class="container">
+        <h3 class="section-title"><i class="fas fa-gift"></i> Mukofotlar</h3>
+        <div id="student-offers-content"></div>
+        <h3 class="section-title" style="margin-top:28px"><i class="fas fa-receipt"></i> Mening mukofotlarim</h3>
+        <div id="my-purchases-content"></div>
       </div>
     </div>
 
@@ -5129,7 +5154,7 @@ function renderTeacherDashboard() {
 }
 
 function switchTeacherTab(tab) {
-  ['students','guruhlar','reyting','coins','lessons'].forEach(t => {
+  ['students','guruhlar','reyting','coins','lessons','offers'].forEach(t => {
     const btn = document.getElementById(`tnav-${t}`);
     const el  = document.getElementById(`tab-content-${t}`);
     if (btn) btn.classList.toggle('active', t===tab);
@@ -5139,6 +5164,7 @@ function switchTeacherTab(tab) {
   if (tab==='reyting') renderFullReyting();
   if (tab==='coins')   renderTeacherCoinLeaderboard();
   if (tab==='guruhlar') renderGroupsGrid();
+  if (tab==='offers')  renderOffersList();
 }
 
 // --- Modals ---
@@ -6501,7 +6527,7 @@ function renderStudentReyting(me, ranked) {
 }
 
 function switchStudentTab(tab) {
-  ['history','coins','give','lessons'].forEach(t => {
+  ['history','coins','give','lessons','offers'].forEach(t => {
     const btn = document.getElementById(`stab-${t}`);
     const pnl = document.getElementById(`s-tab-${t}`);
     if (btn) btn.classList.toggle('active', t===tab);
@@ -6510,6 +6536,7 @@ function switchStudentTab(tab) {
   if (tab==='coins')   renderStudentCoinsTab();
   if (tab==='give')    renderPeersGrid();
   if (tab==='lessons') renderStudentLessons();
+  if (tab==='offers')  { renderStudentOffers(); renderMyPurchases(); }
 }
 
 // ===== CASHIER: Add student from student screen =====
