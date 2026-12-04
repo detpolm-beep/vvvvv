@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 3000;
 // PostgreSQL connection
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
+  ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL || '') ? false : { rejectUnauthorized: false }
 });
 
 // Initialize database tables
@@ -49,6 +49,14 @@ async function initDB() {
       )
     `);
     
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS kv_store (
+        key TEXT PRIMARY KEY,
+        value JSONB,
+        updated_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+
     console.log('✅ Database initialized');
   } catch (err) {
     console.error('❌ Database init error:', err);
@@ -58,7 +66,33 @@ async function initDB() {
 initDB();
 
 // Middleware
-app.use(express.json());
+app.use(express.json({ limit: '25mb' }));
+
+// Shared key-value storage (replaces per-browser localStorage)
+app.get('/api/kv', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT key, value FROM kv_store');
+    const data = {};
+    result.rows.forEach(r => { data[r.key] = r.value; });
+    res.set('Cache-Control', 'no-store');
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/kv/:key', async (req, res) => {
+  try {
+    await pool.query(
+      `INSERT INTO kv_store (key, value, updated_at) VALUES ($1, $2::jsonb, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+      [req.params.key, JSON.stringify(req.body.value ?? null)]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 app.use(express.static(__dirname));
 
 // API Routes
