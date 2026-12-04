@@ -13,8 +13,6 @@
   <link rel="apple-touch-icon" href="icon-192.png"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-  <!-- Firebase Wrapper - SODDA YECHIM -->
-  <script type="module" src="firebase-wrapper.js"></script>
   <!-- Database API -->
   <script src="db-api.js"></script>
   <!-- Offers System -->
@@ -4899,10 +4897,50 @@ function getSubjectText(t, withIcon = true) {
 }
 
 // ===== DB =====
-const DB = {
-  get: (k, def = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } },
-  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
-};
+// Umumiy ma'lumotlar PostgreSQL'da (server /api/kv). Sessiyalar har brauzerda alohida (localStorage).
+const LOCAL_ONLY_KEYS = ['csh_session', 'csh_admin_session'];
+const DB = (() => {
+  const cache = {};
+  const pending = {};
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/kv', false); // sinxron: ilova ishga tushishidan oldin yuklanadi
+    xhr.send();
+    if (xhr.status === 200) Object.assign(cache, JSON.parse(xhr.responseText));
+  } catch (e) { console.error('DB yuklashda xato:', e); }
+
+  function push(k) {
+    clearTimeout(pending[k]);
+    pending[k] = setTimeout(() => {
+      fetch('/api/kv/' + encodeURIComponent(k), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: cache[k] ?? null }),
+        keepalive: false
+      }).catch(e => console.error('DB saqlashda xato:', k, e));
+    }, 150);
+  }
+
+  // Bir martalik ko'chirish: serverda yo'q, lekin shu brauzerda bor ma'lumotlar
+  Object.keys(localStorage).filter(k => k.startsWith('csh_') && !LOCAL_ONLY_KEYS.includes(k)).forEach(k => {
+    if (!(k in cache)) {
+      try { cache[k] = JSON.parse(localStorage.getItem(k)); push(k); } catch {}
+    }
+  });
+
+  return {
+    get: (k, def = null) => {
+      if (LOCAL_ONLY_KEYS.includes(k)) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } }
+      return cache[k] ?? def;
+    },
+    set: (k, v) => {
+      if (LOCAL_ONLY_KEYS.includes(k)) { localStorage.setItem(k, JSON.stringify(v)); return; }
+      cache[k] = v;
+      push(k);
+    },
+  };
+})();
+window.DB = DB;
 
 const KEY_TEACHERS = 'csh_teachers';
 const KEY_STUDENTS = 'csh_students';
@@ -4938,20 +4976,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const ld = document.getElementById('lesson-date');
   if (ld) ld.value = todayStr();
 
-  // Firebase'dan ma'lumotlar yuklanishini kutish
-  window.addEventListener('firebaseReady', () => {
-    console.log('✅ Firebase ready, initializing app...');
-    initializeApp();
-  });
-  
-  // 5 soniya timeout
-  setTimeout(() => {
-    if (!window.DB || !window.DB.get('csh_teachers')) {
-      console.log('⚠️ Firebase timeout');
-      initializeApp();
-    }
-  }, 5000);
-  
+  initializeApp();
+
   function initializeApp() {
     // Auth screen default ochiq. Session bo'lsa yashirib dashboard ochiladi
     try {
