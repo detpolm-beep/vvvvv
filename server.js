@@ -93,6 +93,23 @@ app.put('/api/kv/:key', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// SEO: robots.txt and sitemap.xml (built from the request host)
+function baseUrl(req) {
+  const proto = req.headers['x-forwarded-proto'] || req.protocol;
+  return `${proto}://${req.headers['x-forwarded-host'] || req.get('host')}`;
+}
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(
+    `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`
+  );
+});
+app.get('/sitemap.xml', (req, res) => {
+  res.type('application/xml').send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${baseUrl(req)}/</loc></url>\n</urlset>\n`
+  );
+});
+
 app.use(express.static(__dirname));
 
 // API Routes
