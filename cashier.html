@@ -8,6 +8,30 @@
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="apple-mobile-web-app-title" content="CASHIER"/>
+  <script>
+    (function () {
+      var pref = null;
+      try { pref = localStorage.getItem('csh_mobile_mode'); } catch (e) {}
+      var on = pref === null ? window.innerWidth <= 768 : pref === '1';
+      document.documentElement.classList.toggle('mobile-mode', on);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.classList.toggle('mobile-mode', on);
+        updateDeviceToggle();
+      });
+    })();
+    function updateDeviceToggle() {
+      var on = document.body.classList.contains('mobile-mode');
+      var b = document.getElementById('device-toggle');
+      if (b) b.innerHTML = on ? '<i class="fas fa-desktop"></i> Kompyuter rejimi' : '<i class="fas fa-mobile-screen-button"></i> Telefon rejimi';
+    }
+    function toggleMobileMode() {
+      var on = !document.body.classList.contains('mobile-mode');
+      document.body.classList.toggle('mobile-mode', on);
+      document.documentElement.classList.toggle('mobile-mode', on);
+      try { localStorage.setItem('csh_mobile_mode', on ? '1' : '0'); } catch (e) {}
+      updateDeviceToggle();
+    }
+  </script>
   <title>CASHIER - Kassa va savdo boshqaruv tizimi</title>
   <meta name="description" content="CASHIER: do'kon va kassa uchun savdo, mijozlar va hisobotlarni boshqarish tizimi. Brauzerda tez va qulay ishlaydi."/>
   <meta name="robots" content="index, follow"/>
@@ -3361,6 +3385,70 @@ img {
   font-size: .95rem;
 }
 
+
+/* ===== TELEFON REJIMI ===== */
+.device-bar {
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  padding:10px 14px; background:rgba(13,17,23,.92); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.device-bar-text { font-size:.8rem; color:var(--text-muted); }
+.device-toggle {
+  display:inline-flex; align-items:center; gap:8px; padding:8px 18px;
+  border:1px solid var(--green-main); background:rgba(18,185,122,.12);
+  color:var(--green-light); font-family:'Poppins',sans-serif; font-size:.85rem;
+  font-weight:700; border-radius:999px; cursor:pointer;
+}
+body.mobile-mode .device-bar-text { display:none; }
+body.mobile-mode .device-toggle { background:var(--green-main); color:#fff; }
+
+html.mobile-mode, body.mobile-mode { overflow-x:hidden; }
+body.mobile-mode { max-width:100vw; -webkit-text-size-adjust:100%; }
+body.mobile-mode input, body.mobile-mode select, body.mobile-mode textarea { font-size:16px !important; }
+body.mobile-mode button, body.mobile-mode .tnav-btn, body.mobile-mode .s-tab { min-height:42px; }
+body.mobile-mode img, body.mobile-mode video, body.mobile-mode canvas { max-width:100%; height:auto; }
+body.mobile-mode table { display:block; overflow-x:auto; max-width:100%; }
+
+/* navbar */
+body.mobile-mode .navbar { flex-wrap:wrap; gap:8px; padding:10px 12px; }
+body.mobile-mode .nav-brand { font-size:1.05rem; gap:6px; }
+body.mobile-mode .nav-brand i { font-size:1.1rem; }
+body.mobile-mode .nav-center, body.mobile-mode .stage-badge { display:none !important; }
+body.mobile-mode .navbar > div:last-child { gap:6px !important; margin-left:auto; }
+body.mobile-mode .btn-settings, body.mobile-mode .btn-logout { font-size:0; padding:6px 10px; gap:0; }
+body.mobile-mode .btn-settings i, body.mobile-mode .btn-logout i { font-size:.95rem; }
+body.mobile-mode .btn-settings-avatar { margin-right:6px; font-size:.8rem; }
+body.mobile-mode .student-nav .student-nav-info { order:3; width:100%; justify-content:space-between; }
+
+/* tabs: gorizontal surish */
+body.mobile-mode .teacher-topnav, body.mobile-mode .student-tabs {
+  overflow-x:auto; flex-wrap:nowrap; padding:0 6px; max-width:100%;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+body.mobile-mode .teacher-topnav::-webkit-scrollbar, body.mobile-mode .student-tabs::-webkit-scrollbar { display:none; }
+body.mobile-mode .tnav-btn, body.mobile-mode .s-tab { flex:0 0 auto; padding:12px 14px; font-size:.82rem; white-space:nowrap; }
+
+/* kontent */
+body.mobile-mode .teacher-main-wrap { padding:14px 12px; }
+body.mobile-mode .container { padding-left:12px; padding-right:12px; }
+body.mobile-mode .stats-row { gap:10px; margin-bottom:18px; }
+body.mobile-mode .stats-row .stat-card { flex:1 1 calc(50% - 10px); min-width:140px; }
+body.mobile-mode .students-top-row { flex-wrap:wrap; gap:10px; }
+body.mobile-mode .students-top-row > * { flex:1 1 100%; }
+body.mobile-mode .students-top-row input, body.mobile-mode .students-top-row select { width:100%; }
+body.mobile-mode .students-grid { grid-template-columns:1fr; }
+body.mobile-mode .lessons-two-col, body.mobile-mode .qr-group { grid-template-columns:1fr; }
+body.mobile-mode .student-hero, body.mobile-mode .student-layout { padding-left:12px; padding-right:12px; }
+body.mobile-mode .student-cards-split { grid-template-columns:1fr; flex-direction:column; }
+body.mobile-mode .student-score-big { font-size:3rem; }
+body.mobile-mode .quick-reasons-grid { grid-template-columns:1fr 1fr; }
+body.mobile-mode .offers-grid { grid-template-columns:1fr; }
+
+/* oynalar */
+body.mobile-mode .modal-box { width:94vw !important; max-width:94vw !important; max-height:90vh; overflow-y:auto; }
+body.mobile-mode .modal-body { padding:16px; }
+body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px; }
 </style>
 </head>
 <body>
@@ -3376,6 +3464,10 @@ img {
 
 <!-- ==================== AUTH SCREEN ==================== -->
 <div id="auth-screen" class="screen active">
+  <div class="device-bar">
+    <span class="device-bar-text">Telefondan kiryapsizmi?</span>
+    <button type="button" class="device-toggle" id="device-toggle" onclick="toggleMobileMode()"></button>
+  </div>
   <div class="auth-bg">
     <div class="blob blob1"></div>
     <div class="blob blob2"></div>
