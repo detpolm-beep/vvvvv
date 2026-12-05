@@ -21,8 +21,11 @@
     })();
     function updateDeviceToggle() {
       var on = document.body.classList.contains('mobile-mode');
+      var h = on ? '<i class="fas fa-desktop"></i> Kompyuter rejimi' : '<i class="fas fa-mobile-screen-button"></i> Telefon rejimi';
       var b = document.getElementById('device-toggle');
-      if (b) b.innerHTML = on ? '<i class="fas fa-desktop"></i> Kompyuter rejimi' : '<i class="fas fa-mobile-screen-button"></i> Telefon rejimi';
+      if (b) b.innerHTML = h;
+      var f = document.getElementById('device-fab');
+      if (f) f.innerHTML = on ? '<i class="fas fa-desktop"></i>' : '<i class="fas fa-mobile-screen-button"></i>';
     }
     function toggleMobileMode() {
       var on = !document.body.classList.contains('mobile-mode');
@@ -3400,6 +3403,13 @@ img {
   color:var(--green-light); font-family:'Poppins',sans-serif; font-size:.85rem;
   font-weight:700; border-radius:999px; cursor:pointer;
 }
+.device-fab {
+  position:fixed; right:14px; bottom:14px; z-index:300; width:48px; height:48px;
+  border-radius:50%; border:none; background:var(--green-main); color:#fff;
+  font-size:1.2rem; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,.4);
+  display:flex; align-items:center; justify-content:center;
+}
+body:has(#auth-screen.active) .device-fab { display:none; }
 body.mobile-mode .device-bar-text { display:none; }
 body.mobile-mode .device-toggle { background:var(--green-main); color:#fff; }
 
@@ -3452,6 +3462,8 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
 </style>
 </head>
 <body>
+
+<button type="button" id="device-fab" class="device-fab" onclick="toggleMobileMode()" aria-label="Telefon / kompyuter rejimi" title="Telefon / kompyuter rejimi"></button>
 
 <div id="splash-screen" class="splash-screen">
   <div class="splash-content">
