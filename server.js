@@ -2,6 +2,8 @@
 const express = require('express');
 const path = require('path');
 const { Pool } = require('pg');
+const { S3Client, PutObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
+const crypto = require('crypto');
 require('dotenv').config(); // Load .env file
 const app = express();
 
@@ -91,6 +93,54 @@ app.put('/api/kv/:key', async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Profile images -> Railway bucket (S3-compatible)
+const s3 = process.env.S3_BUCKET ? new S3Client({
+  region: process.env.S3_REGION || 'auto',
+  endpoint: process.env.S3_ENDPOINT,
+  forcePathStyle: false,
+  credentials: {
+    accessKeyId: process.env.S3_ACCESS_KEY_ID,
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY
+  }
+}) : null;
+const IMG_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+// POST /api/avatar  (raw image body, Content-Type: image/jpeg|png|webp) -> { url }
+app.post('/api/avatar',
+  express.raw({ type: Object.keys(IMG_TYPES), limit: '5mb' }),
+  async (req, res) => {
+    if (!s3) return res.status(503).json({ error: 'Storage not configured' });
+    const ext = IMG_TYPES[req.headers['content-type']];
+    if (!ext || !Buffer.isBuffer(req.body) || !req.body.length) {
+      return res.status(400).json({ error: 'Send a jpg, png or webp image (max 5MB)' });
+    }
+    try {
+      const key = `avatars/${crypto.randomUUID()}.${ext}`;
+      await s3.send(new PutObjectCommand({
+        Bucket: process.env.S3_BUCKET, Key: key,
+        Body: req.body, ContentType: req.headers['content-type']
+      }));
+      res.json({ url: `/api/avatar/${key.split('/')[1]}` });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+// GET /api/avatar/:file -> streams the image from the bucket
+app.get('/api/avatar/:file', async (req, res) => {
+  if (!s3 || !/^[\w-]+\.(jpg|png|webp)$/.test(req.params.file)) return res.sendStatus(404);
+  try {
+    const obj = await s3.send(new GetObjectCommand({
+      Bucket: process.env.S3_BUCKET, Key: `avatars/${req.params.file}`
+    }));
+    res.set('Content-Type', obj.ContentType);
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    obj.Body.pipe(res);
+  } catch (err) {
+    res.sendStatus(404);
   }
 });
 
