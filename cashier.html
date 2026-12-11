@@ -3460,6 +3460,1026 @@ body.mobile-mode .offers-grid { grid-template-columns:1fr; }
 body.mobile-mode .modal-box { width:94vw !important; max-width:94vw !important; max-height:90vh; overflow-y:auto; }
 body.mobile-mode .modal-body { padding:16px; }
 body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px; }
+
+/* ===== PAYMENT SYSTEM (TO'LOV BO'LIMI) ===== */
+@keyframes payPulse {
+  0%, 100% { transform:scale(1); box-shadow:0 0 0 0 rgba(239,68,68,.55); }
+  50% { transform:scale(1.06); box-shadow:0 0 0 6px rgba(239,68,68,0); }
+}
+
+.pay-nav-badge {
+  background:#ef4444;
+  color:#fff;
+  font-size:.68rem;
+  font-weight:800;
+  padding:2px 7px;
+  border-radius:999px;
+  line-height:1.2;
+  margin-left:2px;
+}
+.s-pay-tab-dot {
+  background:#ef4444;
+  color:#fff;
+  font-size:.66rem;
+  font-weight:800;
+  min-width:18px;
+  height:18px;
+  padding:0 5px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  animation:payPulse 1.8s infinite;
+}
+
+.info-chip.pay-chip-unpaid {
+  background:rgba(239,68,68,.14);
+  border-color:rgba(239,68,68,.45);
+  color:#fca5a5;
+}
+.info-chip.pay-chip-unpaid i { color:#ef4444; }
+.info-chip.pay-chip-paid {
+  background:rgba(34,197,94,.14);
+  border-color:rgba(34,197,94,.45);
+  color:#86efac;
+}
+.info-chip.pay-chip-paid i { color:#22c55e; }
+
+.sc-pay-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:.68rem;
+  font-weight:700;
+  padding:2px 9px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.sc-pay-pill.unpaid {
+  background:rgba(239,68,68,.12);
+  border:1px solid rgba(239,68,68,.35);
+  color:#f87171;
+}
+.sc-pay-pill.paid {
+  background:rgba(34,197,94,.12);
+  border:1px solid rgba(34,197,94,.35);
+  color:#4ade80;
+}
+.btn-detail-pay {
+  padding:8px 14px;
+  border-radius:999px;
+  font-family:'Poppins',sans-serif;
+  font-size:.78rem;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:.2s;
+  border:1px solid rgba(239,68,68,.4);
+  background:rgba(239,68,68,.12);
+  color:#fca5a5;
+}
+.btn-detail-pay:hover {
+  transform:translateY(-1px);
+  background:rgba(239,68,68,.2);
+}
+.btn-detail-pay.is-paid {
+  border-color:rgba(34,197,94,.45);
+  background:rgba(34,197,94,.14);
+  color:#86efac;
+}
+.btn-detail-pay.is-paid:hover {
+  background:rgba(34,197,94,.22);
+}
+
+.pay-top-controls {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.pay-month-bar {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:5px 8px;
+}
+.pay-month-nav {
+  width:32px;
+  height:32px;
+  border:none;
+  border-radius:8px;
+  background:var(--bg-card2);
+  color:var(--text);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:.2s;
+}
+.pay-month-nav:hover {
+  background:var(--blue-main);
+  color:#fff;
+}
+.pay-month-input {
+  background:transparent;
+  border:none;
+  color:var(--text);
+  font-family:'Poppins',sans-serif;
+  font-size:.86rem;
+  font-weight:700;
+  padding:4px 6px;
+  cursor:pointer;
+  outline:none;
+  color-scheme:dark;
+}
+.pay-month-current-btn {
+  padding:6px 12px;
+  border-radius:8px;
+  border:1px solid rgba(59,130,246,.35);
+  background:rgba(59,130,246,.12);
+  color:var(--blue-light);
+  font-family:'Poppins',sans-serif;
+  font-size:.76rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+.pay-month-current-btn:hover { background:rgba(59,130,246,.22); }
+
+.btn-pay-settings {
+  padding:9px 15px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--bg-card);
+  color:var(--text);
+  font-family:'Poppins',sans-serif;
+  font-size:.82rem;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  transition:.2s;
+}
+.btn-pay-settings:hover {
+  border-color:var(--blue-light);
+  color:var(--blue-light);
+}
+
+.pay-stats-grid {
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:14px;
+  margin-bottom:20px;
+}
+.pay-stat-card {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  transition:.2s;
+}
+.pay-stat-card.clickable { cursor:pointer; }
+.pay-stat-card.clickable:hover { transform:translateY(-2px); }
+.pay-stat-card.unpaid { border-color:rgba(239,68,68,.3); }
+.pay-stat-card.unpaid.active-filter { box-shadow:0 0 0 2px rgba(239,68,68,.45); background:rgba(239,68,68,.06); }
+.pay-stat-card.paid { border-color:rgba(34,197,94,.3); }
+.pay-stat-card.paid.active-filter { box-shadow:0 0 0 2px rgba(34,197,94,.45); background:rgba(34,197,94,.06); }
+.pay-stat-icon {
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.2rem;
+  flex-shrink:0;
+}
+.pay-stat-card.unpaid .pay-stat-icon { background:rgba(239,68,68,.14); color:#f87171; }
+.pay-stat-card.paid .pay-stat-icon { background:rgba(34,197,94,.14); color:#4ade80; }
+.pay-stat-card.total .pay-stat-icon { background:rgba(59,130,246,.14); color:#60a5fa; }
+.pay-stat-val { font-size:1.45rem; font-weight:800; line-height:1.1; }
+.pay-stat-card.unpaid .pay-stat-val { color:#f87171; }
+.pay-stat-card.paid .pay-stat-val { color:#4ade80; }
+.pay-stat-lbl { font-size:.76rem; color:var(--text-muted); margin-top:3px; }
+.pay-stat-sub { font-size:.72rem; color:var(--text-muted); margin-top:2px; font-weight:600; }
+
+.pay-filters-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.pay-filter-pills {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.pay-pill-btn {
+  padding:8px 15px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:var(--bg-card);
+  color:var(--text-muted);
+  font-family:'Poppins',sans-serif;
+  font-size:.8rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:.2s;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.pay-pill-btn:hover { color:var(--text); border-color:var(--blue-light); }
+.pay-pill-btn.active { background:var(--blue-main); border-color:var(--blue-main); color:#fff; }
+.pay-pill-btn.pill-unpaid.active { background:#dc2626; border-color:#dc2626; color:#fff; }
+.pay-pill-btn.pill-paid.active { background:var(--green-dark); border-color:var(--green-main); color:#fff; }
+
+.pay-section-block {
+  margin-bottom:24px;
+}
+.pay-section-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+  padding:10px 14px;
+  border-radius:var(--radius-sm);
+  font-size:.9rem;
+  font-weight:700;
+}
+.pay-section-head.unpaid {
+  background:rgba(239,68,68,.1);
+  border:1px solid rgba(239,68,68,.28);
+  color:#fca5a5;
+}
+.pay-section-head.paid {
+  background:rgba(34,197,94,.09);
+  border:1px solid rgba(34,197,94,.26);
+  color:#86efac;
+}
+.pay-students-list {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.pay-student-row {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  transition:.2s;
+}
+.pay-student-row.is-unpaid {
+  border-color:rgba(239,68,68,.28);
+  background:linear-gradient(90deg, rgba(239,68,68,.06), var(--bg-card) 45%);
+}
+.pay-student-row.is-paid {
+  border-color:rgba(34,197,94,.25);
+}
+.pay-row-left {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  flex:1;
+}
+.pay-row-avatar {
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  flex-shrink:0;
+  background:linear-gradient(135deg, var(--blue-dark), var(--blue-main));
+  color:#fff;
+  font-weight:800;
+  font-size:1.1rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.pay-row-avatar.has-photo { background:transparent; }
+.pay-row-info { min-width:0; flex:1; }
+.pay-row-name {
+  font-size:.95rem;
+  font-weight:700;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.pay-row-meta {
+  font-size:.76rem;
+  color:var(--text-muted);
+  margin-top:3px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.pay-row-right {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+.pay-status-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 12px;
+  border-radius:999px;
+  font-size:.76rem;
+  font-weight:700;
+  white-space:nowrap;
+}
+.pay-status-badge.unpaid {
+  background:rgba(239,68,68,.14);
+  color:#f87171;
+  border:1px solid rgba(239,68,68,.32);
+}
+.pay-status-badge.paid {
+  background:rgba(34,197,94,.14);
+  color:#4ade80;
+  border:1px solid rgba(34,197,94,.32);
+}
+.btn-mark-paid {
+  padding:9px 16px;
+  border:none;
+  border-radius:var(--radius-sm);
+  background:linear-gradient(135deg, var(--green-dark), var(--green-main));
+  color:#fff;
+  font-family:'Poppins',sans-serif;
+  font-size:.82rem;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:.2s;
+  box-shadow:0 4px 12px rgba(18,185,122,.22);
+}
+.btn-mark-paid:hover {
+  transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(18,185,122,.35);
+}
+.btn-mark-unpaid {
+  padding:8px 13px;
+  border-radius:var(--radius-sm);
+  border:1px solid rgba(239,68,68,.35);
+  background:rgba(239,68,68,.1);
+  color:#fca5a5;
+  font-family:'Poppins',sans-serif;
+  font-size:.78rem;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  transition:.2s;
+}
+.btn-mark-unpaid:hover {
+  background:rgba(239,68,68,.2);
+  color:#fff;
+}
+.btn-pay-edit {
+  width:36px;
+  height:36px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--bg-card2);
+  color:var(--text-muted);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:.2s;
+}
+.btn-pay-edit:hover {
+  border-color:var(--blue-light);
+  color:var(--blue-light);
+}
+
+/* Student Payment Alert & History */
+.s-pay-alert-card {
+  border-radius:var(--radius);
+  padding:26px 24px;
+  margin-bottom:24px;
+  display:flex;
+  align-items:flex-start;
+  gap:18px;
+  position:relative;
+  overflow:hidden;
+}
+.s-pay-alert-card.unpaid {
+  background:linear-gradient(135deg, rgba(239,68,68,.16), rgba(127,29,29,.22), var(--bg-card));
+  border:1.5px solid rgba(239,68,68,.55);
+  box-shadow:0 10px 30px rgba(239,68,68,.16);
+}
+.s-pay-alert-card.paid {
+  background:linear-gradient(135deg, rgba(18,185,122,.16), rgba(10,124,79,.2), var(--bg-card));
+  border:1.5px solid rgba(34,197,94,.5);
+  box-shadow:0 10px 30px rgba(18,185,122,.12);
+}
+.s-pay-alert-icon {
+  width:56px;
+  height:56px;
+  border-radius:16px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.6rem;
+}
+.s-pay-alert-card.unpaid .s-pay-alert-icon {
+  background:rgba(239,68,68,.2);
+  color:#ef4444;
+  border:1px solid rgba(239,68,68,.45);
+  animation:payPulse 2s infinite;
+}
+.s-pay-alert-card.paid .s-pay-alert-icon {
+  background:rgba(34,197,94,.2);
+  color:#22c55e;
+  border:1px solid rgba(34,197,94,.45);
+}
+.s-pay-alert-body { flex:1; min-width:0; }
+.s-pay-month-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:.74rem;
+  font-weight:700;
+  padding:4px 10px;
+  border-radius:999px;
+  margin-bottom:8px;
+}
+.s-pay-alert-card.unpaid .s-pay-month-pill {
+  background:rgba(239,68,68,.2);
+  color:#fecaca;
+}
+.s-pay-alert-card.paid .s-pay-month-pill {
+  background:rgba(34,197,94,.2);
+  color:#bbf7d0;
+}
+.s-pay-alert-title {
+  font-size:1.35rem;
+  font-weight:800;
+  margin-bottom:6px;
+}
+.s-pay-alert-card.unpaid .s-pay-alert-title { color:#fecaca; }
+.s-pay-alert-card.paid .s-pay-alert-title { color:#bbf7d0; }
+.s-pay-alert-desc {
+  font-size:.9rem;
+  line-height:1.55;
+  color:var(--text);
+}
+.s-pay-extra-box {
+  margin-top:14px;
+  padding:12px 14px;
+  border-radius:var(--radius-sm);
+  background:rgba(13,17,23,.55);
+  border:1px solid rgba(255,255,255,.08);
+  font-size:.82rem;
+  color:var(--text-muted);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.s-pay-extra-box strong { color:var(--text); }
+
+.s-pay-history-list {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.s-pay-history-item {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.s-pay-history-item.paid { border-color:rgba(34,197,94,.28); }
+.s-pay-history-item.unpaid { border-color:rgba(239,68,68,.3); }
+.s-pay-hist-left {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.s-pay-hist-icon {
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1rem;
+  flex-shrink:0;
+}
+.s-pay-history-item.paid .s-pay-hist-icon { background:rgba(34,197,94,.14); color:#4ade80; }
+.s-pay-history-item.unpaid .s-pay-hist-icon { background:rgba(239,68,68,.14); color:#f87171; }
+.s-pay-hist-month { font-size:.92rem; font-weight:700; color:var(--text); }
+.s-pay-hist-meta { font-size:.75rem; color:var(--text-muted); margin-top:2px; }
+.s-pay-hist-right { text-align:right; }
+.s-pay-hist-amount { font-size:.92rem; font-weight:800; color:#4ade80; }
+
+body.mobile-mode .pay-stats-grid { grid-template-columns:1fr; }
+body.mobile-mode .pay-student-row { flex-direction:column; align-items:stretch; }
+body.mobile-mode .pay-row-right { justify-content:space-between; width:100%; }
+body.mobile-mode .s-pay-alert-card { flex-direction:column; padding:20px 16px; }
+body.mobile-mode .pay-top-controls { width:100%; }
+body.mobile-mode .pay-month-bar { flex:1; justify-content:space-between; }
+
+/* ===== AI TESTS SYSTEM ===== */
+.ai-nav-badge {
+  background:linear-gradient(135deg, #6366f1, #8b5cf6);
+  color:#fff;
+  font-size:.66rem;
+  font-weight:800;
+  padding:2px 7px;
+  border-radius:999px;
+  line-height:1.2;
+}
+.ai-generator-card {
+  background:linear-gradient(135deg, rgba(99,102,241,.1), rgba(16,185,129,.06), var(--bg-card));
+  border:1px solid rgba(99,102,241,.35);
+  border-radius:var(--radius);
+  padding:22px 24px;
+  margin-bottom:24px;
+}
+.ai-gen-header {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:18px;
+}
+.ai-gen-icon {
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  background:linear-gradient(135deg, #6366f1, #8b5cf6);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.35rem;
+  flex-shrink:0;
+  box-shadow:0 4px 16px rgba(99,102,241,.35);
+}
+.ai-gen-grid {
+  display:grid;
+  grid-template-columns:2fr 1.2fr 1fr 1fr 1.2fr;
+  gap:12px;
+  align-items:end;
+}
+.btn-ai-generate {
+  padding:11px 20px;
+  border:none;
+  border-radius:var(--radius-sm);
+  background:linear-gradient(135deg, #6366f1, #8b5cf6);
+  color:#fff;
+  font-family:'Poppins',sans-serif;
+  font-size:.88rem;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:.2s;
+  box-shadow:0 4px 16px rgba(99,102,241,.3);
+  height:44px;
+}
+.btn-ai-generate:hover {
+  transform:translateY(-2px);
+  box-shadow:0 7px 22px rgba(99,102,241,.45);
+}
+.ai-preview-box {
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid rgba(99,102,241,.25);
+}
+.ai-preview-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.ai-q-preview-card {
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  margin-bottom:10px;
+}
+.ai-q-preview-title {
+  font-size:.9rem;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:10px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+.ai-q-opts-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.ai-q-opt-pill {
+  padding:7px 11px;
+  border-radius:8px;
+  font-size:.8rem;
+  background:rgba(13,17,23,.5);
+  border:1px solid rgba(255,255,255,.07);
+  color:var(--text-muted);
+}
+.ai-q-opt-pill.correct {
+  background:rgba(34,197,94,.14);
+  border-color:rgba(34,197,94,.45);
+  color:#86efac;
+  font-weight:700;
+}
+.ai-two-col {
+  display:grid;
+  grid-template-columns:1fr 1.25fr;
+  gap:20px;
+  align-items:start;
+}
+.ai-panel-card {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 20px;
+}
+.ai-test-item {
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  margin-bottom:10px;
+}
+.ai-test-item-top {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+}
+.ai-test-title {
+  font-size:.95rem;
+  font-weight:700;
+  color:var(--text);
+}
+.ai-test-meta {
+  font-size:.75rem;
+  color:var(--text-muted);
+  margin-top:4px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.ai-subject-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 9px;
+  border-radius:999px;
+  font-size:.7rem;
+  font-weight:700;
+  background:rgba(99,102,241,.16);
+  color:#c7d2fe;
+  border:1px solid rgba(99,102,241,.35);
+}
+.ai-result-row {
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:13px 15px;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.ai-result-row.perfect {
+  border-color:rgba(34,197,94,.4);
+  background:linear-gradient(90deg, rgba(34,197,94,.08), var(--bg-card2) 55%);
+}
+.ai-res-score-pill {
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:.76rem;
+  font-weight:800;
+}
+.ai-res-score-pill.perfect {
+  background:rgba(34,197,94,.18);
+  color:#4ade80;
+  border:1px solid rgba(34,197,94,.4);
+}
+.ai-res-score-pill.normal {
+  background:rgba(59,130,246,.15);
+  color:#93c5fd;
+  border:1px solid rgba(59,130,246,.35);
+}
+.btn-ai-give-ball {
+  padding:7px 13px;
+  border:none;
+  border-radius:8px;
+  background:linear-gradient(135deg, var(--green-dark), var(--green-main));
+  color:#fff;
+  font-family:'Poppins',sans-serif;
+  font-size:.76rem;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  transition:.2s;
+}
+.btn-ai-give-ball:hover { transform:translateY(-1px); filter:brightness(1.08); }
+
+/* Student AI Quiz Runner */
+.s-test-card {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  transition:.2s;
+}
+.s-test-card:hover { border-color:rgba(99,102,241,.45); }
+.s-test-card.completed { border-color:rgba(34,197,94,.35); }
+.s-quiz-box {
+  background:var(--bg-card);
+  border:1px solid rgba(99,102,241,.35);
+  border-radius:var(--radius);
+  padding:22px 24px;
+}
+.s-quiz-progress-wrap {
+  height:7px;
+  background:var(--bg-card2);
+  border-radius:999px;
+  overflow:hidden;
+  margin:12px 0 20px;
+}
+.s-quiz-progress-bar {
+  height:100%;
+  background:linear-gradient(90deg, #6366f1, #12b97a);
+  transition:width .25s ease;
+}
+.s-quiz-q-card {
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:16px 18px;
+  margin-bottom:14px;
+}
+.s-quiz-q-text {
+  font-size:.96rem;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:12px;
+}
+.s-quiz-options {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.s-quiz-opt {
+  text-align:left;
+  padding:11px 14px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--bg-card);
+  color:var(--text);
+  font-family:'Poppins',sans-serif;
+  font-size:.84rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:.18s;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.s-quiz-opt:hover { border-color:#818cf8; background:rgba(99,102,241,.08); }
+.s-quiz-opt.selected {
+  border-color:#6366f1;
+  background:rgba(99,102,241,.2);
+  color:#e0e7ff;
+  box-shadow:0 0 0 1px rgba(99,102,241,.4);
+}
+.s-quiz-opt.correct-ans {
+  border-color:#22c55e;
+  background:rgba(34,197,94,.16);
+  color:#bbf7d0;
+}
+.s-quiz-opt.wrong-ans {
+  border-color:#ef4444;
+  background:rgba(239,68,68,.16);
+  color:#fecaca;
+}
+.s-quiz-result-banner {
+  border-radius:var(--radius);
+  padding:22px;
+  margin-bottom:18px;
+  text-align:center;
+}
+.s-quiz-result-banner.perfect {
+  background:linear-gradient(135deg, rgba(18,185,122,.22), rgba(99,102,241,.18), var(--bg-card));
+  border:1.5px solid rgba(34,197,94,.55);
+}
+.s-quiz-result-banner.normal {
+  background:linear-gradient(135deg, rgba(59,130,246,.14), var(--bg-card2));
+  border:1px solid rgba(59,130,246,.35);
+}
+
+body.mobile-mode .ai-gen-grid { grid-template-columns:1fr; }
+body.mobile-mode .ai-two-col { grid-template-columns:1fr; }
+body.mobile-mode .ai-q-opts-grid, body.mobile-mode .s-quiz-options { grid-template-columns:1fr; }
+
+/* ===== SUBSCRIPTION PLANS & QR PAYMENT ===== */
+.plan-nav-btn {
+  padding:5px 12px;
+  border-radius:999px;
+  font-family:'Poppins',sans-serif;
+  font-size:.73rem;
+  font-weight:800;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  transition:.2s;
+  border:1px solid rgba(148,163,184,.35);
+  background:rgba(148,163,184,.12);
+  color:#cbd5e1;
+}
+.plan-nav-btn:hover { transform:translateY(-1px); border-color:#818cf8; color:#fff; }
+.plan-nav-btn.mega-pro {
+  background:linear-gradient(135deg, #f59e0b, #d97706);
+  border-color:#fde68a;
+  color:#fff;
+  box-shadow:0 3px 14px rgba(245,158,11,.35);
+}
+.plan-limit-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 12px;
+  border-radius:999px;
+  font-size:.76rem;
+  font-weight:700;
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  color:var(--text-muted);
+}
+.plan-limit-pill.warn { border-color:rgba(245,158,11,.45); color:#fcd34d; background:rgba(245,158,11,.1); }
+.ai-quota-bar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:12px 16px;
+  border-radius:var(--radius-sm);
+  background:rgba(13,17,23,.55);
+  border:1px solid var(--border);
+  margin-bottom:16px;
+  font-size:.82rem;
+}
+.sub-plans-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-bottom:18px;
+}
+.sub-plan-card {
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+  position:relative;
+}
+.sub-plan-card.pro {
+  border:1.5px solid rgba(245,158,11,.6);
+  background:linear-gradient(135deg, rgba(245,158,11,.12), var(--bg-card2) 60%);
+}
+.sub-plan-card.current {
+  box-shadow:0 0 0 2px rgba(18,185,122,.45);
+}
+.sub-plan-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:.7rem;
+  font-weight:800;
+  padding:3px 10px;
+  border-radius:999px;
+  margin-bottom:8px;
+}
+.sub-plan-badge.free { background:rgba(59,130,246,.16); color:#93c5fd; }
+.sub-plan-badge.pro { background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; }
+.sub-plan-list {
+  list-style:none;
+  margin:10px 0 0;
+  padding:0;
+  font-size:.8rem;
+  color:var(--text-muted);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.sub-plan-list li { display:flex; align-items:center; gap:7px; }
+.sub-plan-list li i { color:var(--green-light); font-size:.75rem; }
+.sub-qr-panel {
+  background:rgba(13,17,23,.65);
+  border:1px solid rgba(245,158,11,.35);
+  border-radius:var(--radius);
+  padding:18px;
+  display:flex;
+  gap:18px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.sub-qr-box {
+  background:#fff;
+  padding:12px;
+  border-radius:14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:176px;
+  min-height:176px;
+  flex-shrink:0;
+}
+.sub-card-copy-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:9px 12px;
+  margin:8px 0;
+  font-weight:800;
+  letter-spacing:1px;
+  color:#fde68a;
+}
+.adm-subs-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin-bottom:22px;
+}
+.adm-sub-card {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+}
+.adm-req-row {
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.adm-req-row.pending { border-color:rgba(245,158,11,.45); }
+.adm-req-row.approved { border-color:rgba(34,197,94,.35); }
+body.mobile-mode .sub-plans-grid, body.mobile-mode .adm-subs-grid { grid-template-columns:1fr; }
+body.mobile-mode .sub-qr-panel { justify-content:center; }
 </style>
 </head>
 <body>
@@ -3607,6 +4627,9 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
     <div class="nav-center" id="teacher-nav-name"></div>
     <span class="stage-badge" id="teacher-stage-badge" style="display:none"></span>
     <div style="display:flex;align-items:center;gap:10px">
+      <button type="button" class="plan-nav-btn" id="teacher-plan-badge" onclick="openSubscriptionModal()" title="Obuna rejasi">
+        <i class="fas fa-bolt"></i> Tekin
+      </button>
       <!-- Ustoz bildirishnoma qo'ng'iroqchasi -->
       <button class="t-notif-btn" id="t-notif-btn" onclick="toggleTeacherNotifModal()" title="Bildirishnomalar">
         <i class="fas fa-bell"></i>
@@ -3641,6 +4664,14 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
     </button>
     <button class="tnav-btn" id="tnav-offers" onclick="switchTeacherTab('offers')">
       <i class="fas fa-gift"></i> Mukofotlar
+    </button>
+    <button class="tnav-btn" id="tnav-payments" onclick="switchTeacherTab('payments')">
+      <i class="fas fa-credit-card"></i> To'lov
+      <span class="pay-nav-badge" id="t-pay-unpaid-badge" style="display:none">0</span>
+    </button>
+    <button class="tnav-btn" id="tnav-tests" onclick="switchTeacherTab('tests')">
+      <i class="fas fa-robot"></i> AI Testlar
+      <span class="ai-nav-badge" id="t-tests-badge" style="display:none">0</span>
     </button>
   </div>
 
@@ -3725,6 +4756,10 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
           <button class="btn-finer-toggle" id="btn-finer-toggle" onclick="toggleFiner()" style="display:none">
             <i class="fas fa-ban"></i> <span id="finer-toggle-label">Finer Ber</span>
           </button>
+          <!-- Payment quick toggle button -->
+          <button class="btn-detail-pay" id="btn-detail-pay" onclick="toggleSelectedStudentPayment()" title="Joriy oy to'lovi holati">
+            <i class="fas fa-credit-card"></i> <span id="detail-pay-label">To'lov qilmagan</span>
+          </button>
           <button class="btn-close-detail" onclick="closeStudentDetail()">
             <i class="fas fa-times"></i>
           </button>
@@ -3788,7 +4823,10 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
     <!-- ===== GURUHLAR TAB ===== -->
     <div id="tab-content-guruhlar" style="display:none">
       <div class="students-top-row">
-        <h2 class="page-title"><i class="fas fa-layer-group"></i> Guruhlar</h2>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 class="page-title"><i class="fas fa-layer-group"></i> Guruhlar</h2>
+          <span class="plan-limit-pill" id="groups-limit-pill">0 / 5 guruh</span>
+        </div>
         <div class="search-wrap">
           <i class="fas fa-search search-icon"></i>
           <input type="text" id="group-search" placeholder="Guruh nomini qidirish..." oninput="renderGroupsGrid()"/>
@@ -3914,6 +4952,158 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
       <div id="offers-list"></div>
     </div>
 
+    <!-- ===== PAYMENTS TAB (TO'LOV) ===== -->
+    <div id="tab-content-payments" style="display:none">
+      <div class="students-top-row" style="margin-bottom:18px">
+        <h2 class="page-title"><i class="fas fa-credit-card" style="color:var(--green-light)"></i> Oylik To'lovlar Nazorati</h2>
+        <div class="pay-top-controls">
+          <div class="pay-month-bar">
+            <button type="button" class="pay-month-nav" onclick="changePaymentMonth(-1)" title="Oldingi oy"><i class="fas fa-chevron-left"></i></button>
+            <input type="month" id="pay-month-picker" class="pay-month-input" onchange="onPaymentMonthChange()" />
+            <button type="button" class="pay-month-nav" onclick="changePaymentMonth(1)" title="Keyingi oy"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="pay-month-current-btn" id="pay-current-month-btn" onclick="resetPaymentMonthToCurrent()" style="display:none">Joriy oy</button>
+          </div>
+          <button type="button" class="btn-pay-settings" onclick="openPaymentSettingsModal()">
+            <i class="fas fa-sliders-h"></i> To'lov sozlamalari
+          </button>
+        </div>
+      </div>
+
+      <!-- Payment summary cards -->
+      <div class="pay-stats-grid">
+        <div class="pay-stat-card unpaid clickable" id="pay-card-unpaid" onclick="setPaymentFilter('unpaid')" title="To'lov qilmaganlarni ko'rish">
+          <div class="pay-stat-icon"><i class="fas fa-exclamation-circle"></i></div>
+          <div>
+            <div class="pay-stat-val" id="pay-stat-unpaid">0</div>
+            <div class="pay-stat-lbl">To'lov qilmaganlar</div>
+          </div>
+        </div>
+        <div class="pay-stat-card paid clickable" id="pay-card-paid" onclick="setPaymentFilter('paid')" title="To'lov qilganlarni ko'rish">
+          <div class="pay-stat-icon"><i class="fas fa-check-circle"></i></div>
+          <div>
+            <div class="pay-stat-val" id="pay-stat-paid">0</div>
+            <div class="pay-stat-lbl">To'lov qilganlar</div>
+          </div>
+        </div>
+        <div class="pay-stat-card total">
+          <div class="pay-stat-icon"><i class="fas fa-wallet"></i></div>
+          <div>
+            <div class="pay-stat-val" id="pay-stat-total">0</div>
+            <div class="pay-stat-lbl" id="pay-stat-total-lbl">Jami o'quvchi</div>
+            <div class="pay-stat-sub" id="pay-stat-sum"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter pills + Search + Group -->
+      <div class="pay-filters-row">
+        <div class="pay-filter-pills">
+          <button type="button" class="pay-pill-btn active" id="pay-filter-all" onclick="setPaymentFilter('all')">
+            <i class="fas fa-list"></i> Barchasi (<span id="pay-cnt-all">0</span>)
+          </button>
+          <button type="button" class="pay-pill-btn pill-unpaid" id="pay-filter-unpaid" onclick="setPaymentFilter('unpaid')">
+            <i class="fas fa-times-circle"></i> To'lov qilmaganlar (<span id="pay-cnt-unpaid">0</span>)
+          </button>
+          <button type="button" class="pay-pill-btn pill-paid" id="pay-filter-paid" onclick="setPaymentFilter('paid')">
+            <i class="fas fa-check-circle"></i> To'lov qilganlar (<span id="pay-cnt-paid">0</span>)
+          </button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1;justify-content:flex-end">
+          <div class="search-wrap" style="min-width:210px">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="pay-search" placeholder="O'quvchi ismini qidirish..." oninput="renderTeacherPayments()"/>
+          </div>
+          <select id="pay-group-filter" class="student-group-select" onchange="renderTeacherPayments()">
+            <option value="">Barcha guruhlar</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Payments list container -->
+      <div id="teacher-payments-list"></div>
+    </div>
+
+    <!-- ===== AI TESTS TAB (USTOZ) ===== -->
+    <div id="tab-content-tests" style="display:none">
+      <div class="students-top-row" style="margin-bottom:18px">
+        <h2 class="page-title"><i class="fas fa-robot" style="color:#818cf8"></i> AI Test Tuzuvchi va Natijalar</h2>
+      </div>
+
+      <!-- AI Generator Card -->
+      <div class="ai-generator-card">
+        <div class="ai-gen-header">
+          <div class="ai-gen-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
+          <div>
+            <h3 style="margin:0;font-size:1.05rem">Mavzuga Oid AI Test Tuzish</h3>
+            <p style="margin:2px 0 0;font-size:.8rem;color:var(--text-muted)">Istalgan yo'nalish va mavzuni kiriting — AI avtomatik savollar tuzib beradi. O'quvchilar 100% yechsa reytingiga +5 ball qo'shiladi!</p>
+          </div>
+        </div>
+
+        <div class="ai-quota-bar" id="ai-quota-bar"></div>
+
+        <div class="ai-gen-grid">
+          <div class="form-group" style="margin:0">
+            <label><i class="fas fa-heading"></i> Mavzu (Topic)</label>
+            <input type="text" id="ai-test-topic" placeholder="Masalan: Present Simple, Kvadrat tenglama, Amir Temur..."/>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label><i class="fas fa-book"></i> Yo'nalish (Fan)</label>
+            <select id="ai-test-subject">
+              <option value="ingliz_tili">🇬🇧 Ingliz tili</option>
+              <option value="matematika">📐 Matematika</option>
+              <option value="turk_tili">🇹🇷 Turk tili</option>
+              <option value="ona_tili">🇺🇿 Ona tili</option>
+              <option value="tarix">🏛️ Tarix</option>
+              <option value="huquq">⚖️ Huquq</option>
+              <option value="fizika">⚡ Fizika</option>
+              <option value="kimyo">🧪 Kimyo</option>
+              <option value="biologiya">🌿 Biologiya</option>
+              <option value="informatika">💻 Informatika</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label><i class="fas fa-signal"></i> Daraja</label>
+            <select id="ai-test-difficulty">
+              <option value="oson">Oson</option>
+              <option value="orta" selected>O'rta</option>
+              <option value="qiyin">Qiyin</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label><i class="fas fa-list-ol"></i> Savol soni</label>
+            <select id="ai-test-count">
+              <option value="5" selected>5 ta savol</option>
+              <option value="8">8 ta savol</option>
+              <option value="10">10 ta savol</option>
+            </select>
+          </div>
+          <button type="button" class="btn-ai-generate" id="btn-ai-gen" onclick="generateAiTestDraft()">
+            <i class="fas fa-sparkles"></i> AI Test Tuzish
+          </button>
+        </div>
+
+        <!-- Draft preview -->
+        <div id="ai-draft-preview" class="ai-preview-box" style="display:none"></div>
+      </div>
+
+      <!-- Published Tests & Student Results -->
+      <div class="ai-two-col">
+        <div class="ai-panel-card">
+          <h3 class="section-title-sm"><i class="fas fa-clipboard-list" style="color:#818cf8"></i> Tuzilgan Testlar</h3>
+          <div id="teacher-tests-list"></div>
+        </div>
+        <div class="ai-panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <h3 class="section-title-sm" style="margin:0"><i class="fas fa-chart-bar" style="color:var(--green-light)"></i> O'quvchilar Test Natijalari</h3>
+            <select id="ai-results-test-filter" class="student-group-select" onchange="renderTeacherTestsAndResults()" style="font-size:.78rem;padding:6px 10px">
+              <option value="">Barcha testlar</option>
+            </select>
+          </div>
+          <div id="teacher-test-results-list"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== LESSONS TAB ===== -->
     <div id="tab-content-lessons" style="display:none">
       <div class="students-top-row">
@@ -3998,6 +5188,10 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
     </button>
     <button class="tnav-btn" id="adm-tab-groups" onclick="switchAdminTab('groups')">
       <i class="fas fa-layer-group"></i> Guruhlar (Ball Berish)
+    </button>
+    <button class="tnav-btn" id="adm-tab-subs" onclick="switchAdminTab('subs')">
+      <i class="fas fa-crown" style="color:#fbbf24"></i> Obunalar &amp; Sozlamalar
+      <span class="pay-nav-badge" id="adm-sub-req-badge" style="display:none">0</span>
     </button>
   </div>
 
@@ -4092,6 +5286,71 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
       </div>
 
       <div class="adm-groups-manage-grid" id="adm-groups-manage-grid"></div>
+    </div>
+
+    <!-- ===== 5. OBUNALAR, KARTA RAQAM & ADMIN SOZLAMALARI ===== -->
+    <div id="adm-panel-subs" style="display:none">
+      <div class="students-top-row" style="margin-bottom:18px">
+        <h2 class="page-title"><i class="fas fa-crown" style="color:#fbbf24"></i> Obunalar, Karta Raqami va Admin Xavfsizligi</h2>
+      </div>
+
+      <div class="adm-subs-grid">
+        <!-- Karta raqami, telefon raqami va narx -->
+        <div class="adm-sub-card">
+          <h3 class="section-title-sm" style="margin-bottom:14px"><i class="fas fa-credit-card" style="color:#fbbf24"></i> Karta va Telefon Raqami Sozlamalari</h3>
+          <div class="form-group">
+            <label>Karta raqami (UZCARD / HUMO)</label>
+            <input type="text" id="adm-qr-card" placeholder="8600 0000 0000 0000"/>
+          </div>
+          <div class="form-group">
+            <label>Karta egasi (F.I.Sh)</label>
+            <input type="text" id="adm-qr-holder" placeholder="Masalan: KARIMOV ALI"/>
+          </div>
+          <div class="form-group">
+            <label>Telefon raqami (qo'ng'iroq uchun)</label>
+            <input type="text" id="adm-pay-phone" placeholder="+998 90 000 00 00"/>
+          </div>
+          <div class="form-group">
+            <label>Mega Pro narxi (UZS)</label>
+            <input type="number" id="adm-qr-price" min="1000" step="1000" placeholder="25000"/>
+          </div>
+          <button type="button" class="btn-add-student" onclick="saveAdminPaymentConfig()">
+            <i class="fas fa-save"></i> Karta va Telefonni Saqlash
+          </button>
+        </div>
+
+        <!-- Admin Login & Parol o'zgartirish -->
+        <div class="adm-sub-card">
+          <h3 class="section-title-sm" style="margin-bottom:14px"><i class="fas fa-user-shield" style="color:#818cf8"></i> Admin Login va Parolni O'zgartirish</h3>
+          <div class="form-group">
+            <label>Yangi Admin Login</label>
+            <input type="text" id="adm-new-login" placeholder="admin"/>
+          </div>
+          <div class="form-group">
+            <label>Yangi Admin Parol (kamida 4 belgi)</label>
+            <input type="password" id="adm-new-pass" placeholder="Yangi parol..."/>
+          </div>
+          <div class="form-group">
+            <label>Parolni tasdiqlang</label>
+            <input type="password" id="adm-new-pass2" placeholder="Parolni takrorlang..."/>
+          </div>
+          <button type="button" class="btn-change-password" onclick="saveAdminCredentials()">
+            <i class="fas fa-key"></i> Admin Login/Parolni Yangilash
+          </button>
+        </div>
+      </div>
+
+      <!-- To'lov so'rovlari -->
+      <div class="adm-sub-card" style="margin-bottom:20px">
+        <h3 class="section-title-sm" style="margin-bottom:12px"><i class="fas fa-receipt" style="color:var(--green-light)"></i> Mega Pro To'lov So'rovlari</h3>
+        <div id="adm-sub-requests-list"></div>
+      </div>
+
+      <!-- Barcha o'qituvchilar obunalari -->
+      <div class="adm-sub-card">
+        <h3 class="section-title-sm" style="margin-bottom:12px"><i class="fas fa-chalkboard-teacher" style="color:#60a5fa"></i> O'qituvchilarga Mega Pro Berish / Boshqarish</h3>
+        <div id="adm-teachers-subs-list"></div>
+      </div>
     </div>
 
   </div>
@@ -4338,6 +5597,9 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
         <div class="info-chip"><i class="fas fa-hashtag"></i> <span id="s-my-code">-</span></div>
         <div class="info-chip teacher-chip"><span id="s-teacher-avatar" class="chip-avatar"></span> <span id="s-teacher-name">-</span></div>
         <div class="info-chip" id="s-group-chip" style="display:none"><i class="fas fa-layer-group"></i> <span id="s-my-group">-</span></div>
+        <div class="info-chip pay-chip-unpaid" id="s-pay-hero-chip" onclick="switchStudentTab('payment')" style="cursor:pointer" title="To'lov bo'limiga o'tish">
+          <i class="fas fa-exclamation-triangle"></i> <span id="s-pay-hero-text">To'lov qilinmagan</span>
+        </div>
         <!-- Faqat cashier ko'radi -->
         <div class="info-chip cashier-action-btn" id="s-add-student-btn" style="display:none;cursor:pointer;border-color:rgba(18,185,122,.4)" onclick="openCashierAddModal()">
           <i class="fas fa-user-plus" style="color:var(--green-main)"></i>
@@ -4363,6 +5625,14 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
         </button>
         <button class="s-tab" id="stab-offers" onclick="switchStudentTab('offers')">
           <i class="fas fa-gift"></i> Mukofotlar
+        </button>
+        <button class="s-tab" id="stab-payment" onclick="switchStudentTab('payment')">
+          <i class="fas fa-credit-card"></i> To'lov
+          <span class="s-pay-tab-dot" id="s-pay-tab-dot" style="display:none">!</span>
+        </button>
+        <button class="s-tab" id="stab-tests" onclick="switchStudentTab('tests')">
+          <i class="fas fa-robot"></i> AI Testlar
+          <span class="ai-nav-badge" id="s-tests-badge" style="display:none">0</span>
         </button>
       </div>
     </div>
@@ -4563,6 +5833,25 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
       </div>
     </div>
 
+    <!-- PAYMENT tab -->
+    <div id="s-tab-payment" class="student-tab-content">
+      <div class="container">
+        <div id="s-payment-status-box"></div>
+        <h3 class="section-title" style="margin-top:26px"><i class="fas fa-receipt"></i> To'lov Tarixim</h3>
+        <div id="s-payment-history"></div>
+      </div>
+    </div>
+
+    <!-- AI TESTS tab (STUDENT) -->
+    <div id="s-tab-tests" class="student-tab-content">
+      <div class="container">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <h3 class="section-title" style="margin:0"><i class="fas fa-robot" style="color:#818cf8"></i> AI Testlar (100% = +5 Ball!)</h3>
+        </div>
+        <div id="s-tests-container"></div>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -4687,6 +5976,140 @@ body.mobile-mode .auth-container { width:92vw; max-width:420px; margin-top:56px;
   </div>
 </div>
 
+
+<!-- ==================== PAYMENT MARK/EDIT MODAL ==================== -->
+<div id="payment-mark-modal" class="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <i class="fas fa-credit-card" style="color:var(--green-light);font-size:1.15rem"></i>
+        <div>
+          <h3 id="pm-modal-title" style="margin:0;font-size:1.05rem">To'lovni Belgilash</h3>
+          <div id="pm-modal-sub" style="font-size:.76rem;color:var(--text-muted)">—</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closePaymentMarkModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label><i class="fas fa-money-bill-wave"></i> To'lov summasi (so'm, ixtiyoriy)</label>
+        <input type="number" id="pm-amount" min="0" step="1000" placeholder="Masalan: 300000"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-comment-dots"></i> Izoh / To'lov turi (ixtiyoriy)</label>
+        <input type="text" id="pm-note" placeholder="Masalan: Naqd, Karta, Click..."/>
+      </div>
+      <div class="btn-group" style="margin-top:16px">
+        <button type="button" class="btn-entry-plus" onclick="savePaymentMarkModal()">
+          <i class="fas fa-check"></i> To'lov qildi deb saqlash
+        </button>
+        <button type="button" class="btn-entry-minus" id="pm-unpaid-btn" onclick="unmarkPaymentFromModal()" style="display:none">
+          <i class="fas fa-times"></i> To'lanmagan qilish
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAYMENT SETTINGS MODAL ==================== -->
+<div id="payment-settings-modal" class="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <i class="fas fa-sliders-h" style="color:var(--blue-light);font-size:1.1rem"></i>
+        <div>
+          <h3 style="margin:0;font-size:1.05rem">To'lov Sozlamalari</h3>
+          <div style="font-size:.76rem;color:var(--text-muted)">O'quvchilar to'lov bo'limida ko'radigan ma'lumotlar</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closePaymentSettingsModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label><i class="fas fa-money-bill-wave"></i> Standart oylik to'lov summasi (so'm, ixtiyoriy)</label>
+        <input type="number" id="ps-default-amount" min="0" step="1000" placeholder="Masalan: 300000"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-info-circle"></i> O'quvchilarga eslatma / Karta raqami (ixtiyoriy)</label>
+        <textarea id="ps-note" rows="3" placeholder="Masalan: To'lovni har oyning 10-sanasigacha ustozga yoki 8600 **** **** **** kartasiga o'tkazing."></textarea>
+      </div>
+      <button type="button" class="btn-auth" onclick="savePaymentSettings()">
+        <i class="fas fa-save"></i> Sozlamalarni saqlash
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SUBSCRIPTION / MEGA PRO MODAL ==================== -->
+<div id="subscription-modal" class="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal-box" style="max-width:720px;width:94vw;max-height:92vh;overflow-y:auto">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <i class="fas fa-crown" style="color:#fbbf24;font-size:1.25rem"></i>
+        <div>
+          <h3 style="margin:0;font-size:1.1rem">Obuna Rejalari — Tekin &amp; Mega Pro</h3>
+          <div id="sub-modal-current" style="font-size:.76rem;color:var(--text-muted)">Joriy reja: Tekin CashierCRM</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeSubscriptionModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="sub-plans-grid">
+        <div class="sub-plan-card" id="plan-card-free">
+          <span class="sub-plan-badge free"><i class="fas fa-bolt"></i> Tekin CashierCRM</span>
+          <div style="font-size:1.2rem;font-weight:800">0 so'm</div>
+          <ul class="sub-plan-list">
+            <li><i class="fas fa-check"></i> Ishlatish: <b>Cheksiz</b></li>
+            <li><i class="fas fa-check"></i> Guruhlar: <b>5 tagacha</b></li>
+            <li><i class="fas fa-check"></i> Har guruhda: <b>30 tagacha o'quvchi</b></li>
+            <li><i class="fas fa-check"></i> AI test: <b>1 ta</b> (keyin <b>2 kun</b> kutish)</li>
+          </ul>
+        </div>
+        <div class="sub-plan-card pro" id="plan-card-pro">
+          <span class="sub-plan-badge pro"><i class="fas fa-crown"></i> MEGA PRO</span>
+          <div style="font-size:1.2rem;font-weight:800;color:#fde68a" id="sub-pro-price-label">25 000 UZS <span style="font-size:.78rem;font-weight:600;color:var(--text-muted)">/ 1 oy</span></div>
+          <ul class="sub-plan-list">
+            <li><i class="fas fa-check"></i> Ishlatish: <b>Cheksiz (31 kun)</b></li>
+            <li><i class="fas fa-check"></i> Guruhlar: <b>20 tagacha</b></li>
+            <li><i class="fas fa-check"></i> Har guruhda: <b>50 tagacha o'quvchi</b></li>
+            <li><i class="fas fa-check"></i> AI test: <b>2 ta</b> (keyin <b>12 soat</b> kutish)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="sub-upgrade-section">
+        <div class="sub-qr-panel" style="flex-direction:column;align-items:stretch;gap:12px">
+          <div style="font-size:1rem;font-weight:800;color:#fde68a">
+            <i class="fas fa-credit-card"></i> Mega Pro olish uchun to'lov
+          </div>
+          <p style="font-size:.86rem;color:var(--text);margin:0;line-height:1.55">
+            Shu karta raqamiga <b id="sub-inline-price" style="color:#fde68a">25 000 UZS</b> pul o'tkazing va shu nomerga telefon qiling:
+          </p>
+          <div class="sub-card-copy-row" style="margin:2px 0">
+            <i class="fas fa-credit-card" style="color:#fbbf24"></i>
+            <span id="sub-card-display" style="flex:1">8600 0000 0000 0000</span>
+            <button type="button" class="copy-btn" onclick="copySubCardNumber()"><i class="fas fa-copy"></i> Nusxa</button>
+          </div>
+          <div class="sub-card-copy-row" style="margin:2px 0;color:#86efac;border-color:rgba(34,197,94,.35)">
+            <i class="fas fa-phone" style="color:#22c55e"></i>
+            <a id="sub-phone-display" href="tel:+998900000000" style="flex:1;color:#86efac;text-decoration:none;letter-spacing:.5px">+998 90 000 00 00</a>
+            <button type="button" class="copy-btn" onclick="copySubPhoneNumber()"><i class="fas fa-copy"></i> Nusxa</button>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-muted)">
+            Karta egasi: <b id="sub-holder-display" style="color:var(--text)">—</b> · Login izohi: <b id="sub-ref-display" style="color:#93c5fd">—</b>
+          </div>
+          <div class="form-group" style="margin-bottom:4px">
+            <label style="font-size:.76rem">To'lov cheki / Karta oxirgi 4 raqami (ixtiyoriy so'rov yuborish)</label>
+            <input type="text" id="sub-pay-proof" placeholder="Masalan: 1234 kartadan o'tkazdim" />
+          </div>
+          <button type="button" class="btn-add-student" style="width:100%;justify-content:center" onclick="submitMegaProPaymentRequest()">
+            <i class="fas fa-check-circle"></i> To'lov qildim — Adminga xabar yuborish
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -5041,23 +6464,32 @@ const LOCAL_ONLY_KEYS = ['csh_session', 'csh_admin_session'];
 const DB = (() => {
   const cache = {};
   const pending = {};
+  let serverAvailable = false;
   try {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', '/api/kv', false); // sinxron: ilova ishga tushishidan oldin yuklanadi
     xhr.send();
-    if (xhr.status === 200) Object.assign(cache, JSON.parse(xhr.responseText));
+    if (xhr.status === 200) {
+      Object.assign(cache, JSON.parse(xhr.responseText));
+      serverAvailable = true;
+    }
   } catch (e) { console.error('DB yuklashda xato:', e); }
 
   function push(k) {
     clearTimeout(pending[k]);
-    pending[k] = setTimeout(() => {
+    const tid = setTimeout(() => {
       fetch('/api/kv/' + encodeURIComponent(k), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ value: cache[k] ?? null }),
         keepalive: false
-      }).catch(e => console.error('DB saqlashda xato:', k, e));
+      })
+      .catch(e => console.error('DB saqlashda xato:', k, e))
+      .finally(() => {
+        if (pending[k] === tid) delete pending[k];
+      });
     }, 150);
+    pending[k] = tid;
   }
 
   // Bir martalik ko'chirish: serverda yo'q, lekin shu brauzerda bor ma'lumotlar
@@ -5075,8 +6507,28 @@ const DB = (() => {
     set: (k, v) => {
       if (LOCAL_ONLY_KEYS.includes(k)) { localStorage.setItem(k, JSON.stringify(v)); return; }
       cache[k] = v;
+      if (!serverAvailable) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
       push(k);
     },
+    refresh: async (onUpdated) => {
+      if (!serverAvailable) return false;
+      try {
+        const res = await fetch('/api/kv', { cache: 'no-store' });
+        if (!res.ok) return false;
+        const fresh = await res.json();
+        let changed = false;
+        Object.keys(fresh).forEach(k => {
+          if (!pending[k] && JSON.stringify(cache[k]) !== JSON.stringify(fresh[k])) {
+            cache[k] = fresh[k];
+            changed = true;
+          }
+        });
+        if (changed && typeof onUpdated === 'function') onUpdated();
+        return changed;
+      } catch (e) { return false; }
+    }
   };
 })();
 window.DB = DB;
@@ -5205,7 +6657,8 @@ function teacherLogin() {
   if (!username || !password) { setAuthError("Ma'lumotlarni to'ldiring"); return; }
 
   // Admin tekshiruvi: O'qituvchi oynasidan bilinmasdan kiriladi
-  if (username === ADMIN_LOGIN && password === ADMIN_PASSWORD) {
+  const admCreds = getAdminCredentials();
+  if (username === admCreds.login && password === admCreds.password) {
     DB.set(KEY_ADMIN_SESSION, { role: 'admin' });
     document.getElementById('auth-screen').classList.remove('active');
     openAdminDashboard();
@@ -5252,24 +6705,47 @@ function openTeacherDashboard(teacherId) {
   renderTeacherDashboard();
 }
 function renderTeacherDashboard() {
+  syncExpiredMegaProSubscriptions();
   renderStudentsGrid();
   updateStats();
   updateTeacherNotificationsBadge();
+  updateTeacherPaymentBadge();
+  updateTeacherTestsBadge();
+  updateTeacherPlanBadge();
   if (selectedStudentId) renderStudentDetail(selectedStudentId);
 }
 
 function switchTeacherTab(tab) {
-  ['students','guruhlar','reyting','coins','lessons','offers'].forEach(t => {
+  ['students','guruhlar','reyting','coins','lessons','offers','payments','tests'].forEach(t => {
     const btn = document.getElementById(`tnav-${t}`);
     const el  = document.getElementById(`tab-content-${t}`);
     if (btn) btn.classList.toggle('active', t===tab);
     if (el)  el.style.display = t===tab ? 'block' : 'none';
   });
-  if (tab==='lessons') renderLessonsList();
-  if (tab==='reyting') renderFullReyting();
-  if (tab==='coins')   renderTeacherCoinLeaderboard();
+  if (tab==='lessons')  renderLessonsList();
+  if (tab==='reyting')  renderFullReyting();
+  if (tab==='coins')    renderTeacherCoinLeaderboard();
   if (tab==='guruhlar') renderGroupsGrid();
-  if (tab==='offers')  renderOffersList();
+  if (tab==='offers')   renderOffersList();
+  if (tab==='payments') {
+    renderTeacherPayments();
+    if (typeof DB.refresh === 'function') {
+      DB.refresh(() => {
+        updateTeacherPaymentBadge();
+        renderTeacherPayments();
+      });
+    }
+  }
+  if (tab==='tests') {
+    initAiTestTeacherDefaults();
+    renderTeacherTestsAndResults();
+    if (typeof DB.refresh === 'function') {
+      DB.refresh(() => {
+        updateTeacherTestsBadge();
+        renderTeacherTestsAndResults();
+      });
+    }
+  }
 }
 
 // --- Modals ---
@@ -5365,6 +6841,7 @@ function removeStudent(e, id) {
   e.stopPropagation();
   if (!confirm("O'quvchini o'chirishni tasdiqlaysizmi?")) return;
   DB.set(KEY_STUDENTS, DB.get(KEY_STUDENTS,[]).filter(s => s.id !== id));
+  DB.set(KEY_PAYMENTS, DB.get(KEY_PAYMENTS,[]).filter(p => p.studentId !== id));
   if (selectedStudentId === id) closeStudentDetail();
   renderTeacherDashboard();
   toast("O'quvchi o'chirildi", 'minus');
@@ -5432,6 +6909,10 @@ function renderStudentsGrid() {
     const groupBadge = groupName
       ? `<span class="student-group-badge"><i class="fas fa-layer-group"></i> ${esc(groupName)}</span>`
       : `<span class="student-nogroup-badge"><i class="fas fa-layer-group"></i> Guruhsiz</span>`;
+    const isPaidNow = isStudentPaidForMonth(s.id, getCurrentMonthKey());
+    const payPill = isPaidNow
+      ? `<span class="sc-pay-pill paid" title="Joriy oy to'lovi qilingan"><i class="fas fa-check-circle"></i> To'langan</span>`
+      : `<span class="sc-pay-pill unpaid" title="Joriy oy to'lovi qilinmagan"><i class="fas fa-exclamation-circle"></i> To'lanmagan</span>`;
 
     return `
       <div class="student-card ${selCls}" onclick="selectStudent('${s.id}')">
@@ -5445,6 +6926,7 @@ function renderStudentsGrid() {
             <div class="sc-badges-row">
               ${groupBadge}
               ${cashierBadge}
+              ${payPill}
             </div>
           </div>
         </div>
@@ -5552,6 +7034,15 @@ function renderStudentDetail(id) {
     }
   } else {
     finerBtn.style.display = 'none';
+  }
+
+  // Payment status button in detail panel
+  const payBtn = document.getElementById('btn-detail-pay');
+  const payLbl = document.getElementById('detail-pay-label');
+  if (payBtn && payLbl) {
+    const paidNow = isStudentPaidForMonth(student.id, getCurrentMonthKey());
+    payBtn.classList.toggle('is-paid', paidNow);
+    payLbl.textContent = paidNow ? "To'lov qilgan" : "To'lov qilmagan";
   }
 
   renderHistory(student.entries, 'student-history', true);
@@ -5709,8 +7200,18 @@ function openAddGroupModal() {
 }
 
 function addGroup() {
+  syncExpiredMegaProSubscriptions();
   const name = (document.getElementById('new-group-name')?.value || '').trim();
   if (!name) { toast('Guruh nomini kiriting', 'error'); return; }
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const limits  = getPlanLimits(getTeacherPlan(teacher));
+  const myGroups = getMyGroups();
+  if (myGroups.length >= limits.maxGroups) {
+    toast(`${limits.name} rejasida maksimal ${limits.maxGroups} ta guruh ochish mumkin!`, 'error');
+    document.getElementById('add-group-modal').classList.remove('open');
+    openSubscriptionModal();
+    return;
+  }
   const groups = DB.get(KEY_GROUPS, []);
   if (groups.find(g => g.teacherId === currentTeacherId && g.name.toLowerCase() === name.toLowerCase())) {
     toast('Bu nomli guruh mavjud', 'error'); return;
@@ -5731,6 +7232,14 @@ function renderGroupsGrid() {
   const query  = (document.getElementById('group-search')?.value || '').trim().toLowerCase();
   let   groups = getMyGroups();
   const grid   = document.getElementById('groups-grid');
+
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const limits  = getPlanLimits(getTeacherPlan(teacher));
+  const pillEl  = document.getElementById('groups-limit-pill');
+  if (pillEl) {
+    pillEl.textContent = `${groups.length} / ${limits.maxGroups} guruh`;
+    pillEl.classList.toggle('warn', groups.length >= limits.maxGroups);
+  }
 
   // Agar hozirgi guruh mavjud bo'lsa detail ochiq qoladi, aks holda yopiladi
   const detailEl = document.getElementById('group-detail');
@@ -6111,6 +7620,7 @@ function closeAddToGroupModal() {
 
 // Yangi o'quvchi ma'lumotlarini kiritib guruhga to'g'ridan-to'g'ri qo'shish
 function addNewStudentToGroup() {
+  syncExpiredMegaProSubscriptions();
   if (!currentGroupId) {
     toast('Guruh tanlanmagan', 'error');
     return;
@@ -6139,6 +7649,15 @@ function addNewStudentToGroup() {
   }
 
   const students = DB.get(KEY_STUDENTS, []);
+  const teacher  = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const limits   = getPlanLimits(getTeacherPlan(teacher));
+  const groupCount = students.filter(s => s.teacherId === currentTeacherId && s.groupId === currentGroupId).length;
+  if (groupCount >= limits.maxStudentsPerGroup) {
+    toast(`Bu guruhda maksimal ${limits.maxStudentsPerGroup} ta o'quvchi limiti to'ldi! (${limits.name})`, 'error');
+    closeAddToGroupModal();
+    openSubscriptionModal();
+    return;
+  }
 
   // Username (login) mavjudligini tekshirish
   const existing = students.find(s => s.login === login);
@@ -6212,6 +7731,15 @@ function addNewStudentToGroup() {
 function addStudentToGroup(studentId) {
   if (!currentGroupId) return;
   const students = DB.get(KEY_STUDENTS, []);
+  const teacher  = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const limits   = getPlanLimits(getTeacherPlan(teacher));
+  const groupCount = students.filter(s => s.teacherId === currentTeacherId && s.groupId === currentGroupId).length;
+  if (groupCount >= limits.maxStudentsPerGroup) {
+    toast(`Bu guruhda maksimal ${limits.maxStudentsPerGroup} ta o'quvchi limiti to'ldi! (${limits.name})`, 'error');
+    closeAddToGroupModal();
+    openSubscriptionModal();
+    return;
+  }
   const st = students.find(s => s.id === studentId);
   if (!st) return;
   // Boshqa guruhda bo'lsa o'tkazmaslik
@@ -6592,6 +8120,10 @@ function renderStudentHome(student) {
   const coinBig = document.getElementById('s-coin-big');
   if (coinBig) coinBig.textContent = getStudentCoins(student);
 
+  // To'lov holati ko'rsatkichlarini yangilash
+  updateStudentPaymentIndicators(student);
+  updateStudentTestsBadge(student);
+
   // Sinf reytingini render qilish
   renderStudentReyting(student, ranked);
   renderHistory(student.entries, 's-history', false);
@@ -6632,7 +8164,7 @@ function renderStudentReyting(me, ranked) {
 }
 
 function switchStudentTab(tab) {
-  ['history','coins','give','lessons','offers'].forEach(t => {
+  ['history','coins','give','lessons','offers','payment','tests'].forEach(t => {
     const btn = document.getElementById(`stab-${t}`);
     const pnl = document.getElementById(`s-tab-${t}`);
     if (btn) btn.classList.toggle('active', t===tab);
@@ -6642,6 +8174,30 @@ function switchStudentTab(tab) {
   if (tab==='give')    renderPeersGrid();
   if (tab==='lessons') renderStudentLessons();
   if (tab==='offers')  { renderStudentOffers(); renderMyPurchases(); }
+  if (tab==='payment') {
+    renderStudentPaymentTab();
+    if (typeof DB.refresh === 'function') {
+      DB.refresh(() => {
+        const st = DB.get(KEY_STUDENTS,[]).find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+        if (st) {
+          updateStudentPaymentIndicators(st);
+          renderStudentPaymentTab();
+        }
+      });
+    }
+  }
+  if (tab==='tests') {
+    renderStudentTestsTab();
+    if (typeof DB.refresh === 'function') {
+      DB.refresh(() => {
+        const st = DB.get(KEY_STUDENTS,[]).find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+        if (st) {
+          updateStudentTestsBadge(st);
+          if (!activeStudentQuizState) renderStudentTestsTab();
+        }
+      });
+    }
+  }
 }
 
 // ===== CASHIER: Add student from student screen =====
@@ -7105,7 +8661,7 @@ function openAdminDashboard() {
 }
 
 function switchAdminTab(tab) {
-  ['overview', 'teachers', 'reyting', 'groups'].forEach(t => {
+  ['overview', 'teachers', 'reyting', 'groups', 'subs'].forEach(t => {
     const btn = document.getElementById(`adm-tab-${t}`);
     const pnl = document.getElementById(`adm-panel-${t}`);
     if (btn) btn.classList.toggle('active', t === tab);
@@ -7118,12 +8674,15 @@ function switchAdminTab(tab) {
     renderAdminReyting();
   } else if (tab === 'groups') {
     renderAdminGroupsView();
+  } else if (tab === 'subs') {
+    renderAdminSubsPanel();
   } else {
     renderAdminOverview();
   }
 }
 
 function renderAdminDashboard() {
+  syncExpiredMegaProSubscriptions();
   const teachers = DB.get(KEY_TEACHERS, []);
   const students = DB.get(KEY_STUDENTS, []);
   const groups   = DB.get(KEY_GROUPS,   []);
@@ -7136,6 +8695,7 @@ function renderAdminDashboard() {
   if (stG) stG.textContent = groups.length;
   if (stS) stS.textContent = students.length;
 
+  updateAdminSubReqBadge();
   renderAdminOverview();
 }
 
@@ -7317,14 +8877,20 @@ function renderAdminTeacherDetail(teacherId) {
           <h2>${esc(teacher.name)}</h2>
           <div class="adm-detail-badges">
             <span class="adm-tag subject">${subjText}</span>
+            <span class="adm-tag" style="${getTeacherPlan(teacher)==='mega_pro' ? 'background:rgba(245,158,11,.2);color:#fde68a;border:1px solid rgba(245,158,11,.45)' : ''}">${getTeacherPlan(teacher)==='mega_pro' ? `👑 MEGA PRO (${getMegaProRemainingText(teacher)})` : '⚡ Tekin'}</span>
             <span class="adm-tag cred"><i class="fas fa-at"></i> Login: <b>${esc(teacher.username)}</b></span>
             <span class="adm-tag cred"><i class="fas fa-lock"></i> Parol: <b class="pass">${esc(teacher.password)}</b></span>
           </div>
         </div>
       </div>
-      <button class="btn-cashier-toggle" style="color:var(--minus);border-color:rgba(239,68,68,.4);padding:8px 16px" onclick="adminDeleteTeacher('${teacher.id}')">
-        <i class="fas fa-trash"></i> O'qituvchini o'chirish
-      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-cashier-toggle" style="border-color:rgba(245,158,11,.5);color:#fde68a;padding:8px 14px" onclick="toggleTeacherMegaPro('${teacher.id}')">
+          <i class="fas fa-crown"></i> ${getTeacherPlan(teacher)==='mega_pro' ? 'Tekin ga qaytarish' : 'Mega Pro Berish'}
+        </button>
+        <button class="btn-cashier-toggle" style="color:var(--minus);border-color:rgba(239,68,68,.4);padding:8px 16px" onclick="adminDeleteTeacher('${teacher.id}')">
+          <i class="fas fa-trash"></i> O'qituvchini o'chirish
+        </button>
+      </div>
     </div>
 
     <div class="adm-groups-section">
@@ -7642,11 +9208,17 @@ function adminDeleteTeacher(teacherId) {
   const students = DB.get(KEY_STUDENTS, []).filter(s => s.teacherId !== teacherId);
   const groups   = DB.get(KEY_GROUPS,   []).filter(g => g.teacherId !== teacherId);
   const lessons  = DB.get(KEY_LESSONS,  []).filter(l => l.teacherId !== teacherId);
+  const payments = DB.get(KEY_PAYMENTS, []).filter(p => p.teacherId !== teacherId);
+  const aiTests  = DB.get(KEY_AI_TESTS, []).filter(t => t.teacherId !== teacherId);
+  const aiRes    = DB.get(KEY_TEST_RESULTS, []).filter(r => r.teacherId !== teacherId);
 
   DB.set(KEY_TEACHERS, teachers);
   DB.set(KEY_STUDENTS, students);
   DB.set(KEY_GROUPS,   groups);
   DB.set(KEY_LESSONS,  lessons);
+  DB.set(KEY_PAYMENTS, payments);
+  DB.set(KEY_AI_TESTS, aiTests);
+  DB.set(KEY_TEST_RESULTS, aiRes);
 
   selectedAdminTeacherId = null;
   toast("O'qituvchi hisobi o'chirildi", 'minus');
@@ -8540,6 +10112,1991 @@ function teacherGrantCoins() {
   toast(`${st.name} ga ${amount > 0 ? '+' + amount : amount} C tanga berildi!`, amount > 0 ? 'plus' : 'minus');
   renderStudentDetail(selectedStudentId);
   renderStudentsGrid();
+}
+
+// ============================================================
+//  PAYMENT SYSTEM (TO'LOV BO'LIMI — USTOZ VA O'QUVCHI)
+// ============================================================
+const KEY_PAYMENTS         = 'csh_payments';
+const KEY_PAYMENT_SETTINGS = 'csh_payment_settings';
+
+let selectedPaymentMonth = null;
+let paymentStatusFilter  = 'all'; // 'all' | 'unpaid' | 'paid'
+let editingPaymentTarget = null;  // { studentId, month }
+
+const UZ_MONTHS = [
+  'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
+  'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'
+];
+
+function getCurrentMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function getActivePaymentMonth() {
+  if (!selectedPaymentMonth) selectedPaymentMonth = getCurrentMonthKey();
+  return selectedPaymentMonth;
+}
+
+function formatMonthUz(monthKey) {
+  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || '';
+  const [y, m] = monthKey.split('-');
+  const mIdx = parseInt(m, 10) - 1;
+  return `${y}-yil ${UZ_MONTHS[mIdx] || m}`;
+}
+
+function formatSum(amount) {
+  const n = Number(amount) || 0;
+  if (n <= 0) return '';
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+}
+
+function getPaymentRecord(studentId, monthKey) {
+  const payments = DB.get(KEY_PAYMENTS, []);
+  return payments.find(p => p.studentId === studentId && p.month === monthKey) || null;
+}
+
+function isStudentPaidForMonth(studentId, monthKey) {
+  const rec = getPaymentRecord(studentId, monthKey);
+  return Boolean(rec && rec.paid);
+}
+
+function getTeacherPaymentSettings(teacherId) {
+  const all = DB.get(KEY_PAYMENT_SETTINGS, {});
+  return (teacherId && all && all[teacherId]) ? all[teacherId] : { defaultAmount: 0, note: '' };
+}
+
+function updateTeacherPaymentBadge() {
+  if (!currentTeacherId) return;
+  const students = getMyStudents();
+  const curMonth = getCurrentMonthKey();
+  const unpaidCount = students.filter(s => !isStudentPaidForMonth(s.id, curMonth)).length;
+  const badge = document.getElementById('t-pay-unpaid-badge');
+  if (!badge) return;
+  if (unpaidCount > 0) {
+    badge.textContent = unpaidCount > 99 ? '99+' : unpaidCount;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function changePaymentMonth(delta) {
+  const cur = getActivePaymentMonth();
+  const [y, m] = cur.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  selectedPaymentMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  renderTeacherPayments();
+}
+
+function onPaymentMonthChange() {
+  const picker = document.getElementById('pay-month-picker');
+  if (picker && picker.value) {
+    selectedPaymentMonth = picker.value;
+    renderTeacherPayments();
+  }
+}
+
+function resetPaymentMonthToCurrent() {
+  selectedPaymentMonth = getCurrentMonthKey();
+  renderTeacherPayments();
+}
+
+function setPaymentFilter(filter) {
+  paymentStatusFilter = filter;
+  renderTeacherPayments();
+}
+
+function renderTeacherPayments() {
+  if (!currentTeacherId) return;
+  const monthKey = getActivePaymentMonth();
+  const curMonth = getCurrentMonthKey();
+
+  const picker = document.getElementById('pay-month-picker');
+  if (picker && picker.value !== monthKey) picker.value = monthKey;
+
+  const jumpBtn = document.getElementById('pay-current-month-btn');
+  if (jumpBtn) jumpBtn.style.display = monthKey !== curMonth ? 'inline-block' : 'none';
+
+  const allStudents = getMyStudents();
+  const groups = getMyGroups();
+  const groupMap = Object.fromEntries(groups.map(g => [g.id, g.name]));
+
+  // Populate group filter
+  const groupSelect = document.getElementById('pay-group-filter');
+  const prevGroup = groupSelect ? groupSelect.value : '';
+  if (groupSelect) {
+    let opts = `<option value="">Barcha guruhlar (${allStudents.length})</option>`;
+    groups.forEach(g => {
+      const cnt = allStudents.filter(s => s.groupId === g.id).length;
+      opts += `<option value="${g.id}" ${g.id === prevGroup ? 'selected' : ''}>${esc(g.name)} (${cnt})</option>`;
+    });
+    const noGrpCnt = allStudents.filter(s => !s.groupId).length;
+    if (noGrpCnt > 0) {
+      opts += `<option value="__nogroup__" ${prevGroup === '__nogroup__' ? 'selected' : ''}>Guruhsiz (${noGrpCnt})</option>`;
+    }
+    groupSelect.innerHTML = opts;
+  }
+
+  // Global stats for selected month
+  const allUnpaid = [];
+  const allPaid   = [];
+  let totalSum    = 0;
+
+  allStudents.forEach(s => {
+    const rec = getPaymentRecord(s.id, monthKey);
+    if (rec && rec.paid) {
+      allPaid.push({ student: s, rec });
+      totalSum += Number(rec.amount) || 0;
+    } else {
+      allUnpaid.push({ student: s, rec: null });
+    }
+  });
+
+  const elUnpaid = document.getElementById('pay-stat-unpaid');
+  const elPaid   = document.getElementById('pay-stat-paid');
+  const elTotal  = document.getElementById('pay-stat-total');
+  const elSum    = document.getElementById('pay-stat-sum');
+  if (elUnpaid) elUnpaid.textContent = allUnpaid.length;
+  if (elPaid)   elPaid.textContent   = allPaid.length;
+  if (elTotal)  elTotal.textContent  = allStudents.length;
+  if (elSum)    elSum.textContent    = totalSum > 0 ? `Yig'ilgan: ${formatSum(totalSum)}` : formatMonthUz(monthKey);
+
+  // Filter pill counts & active states
+  const cntAll    = document.getElementById('pay-cnt-all');
+  const cntUnpaid = document.getElementById('pay-cnt-unpaid');
+  const cntPaid   = document.getElementById('pay-cnt-paid');
+  if (cntAll)    cntAll.textContent    = allStudents.length;
+  if (cntUnpaid) cntUnpaid.textContent = allUnpaid.length;
+  if (cntPaid)   cntPaid.textContent   = allPaid.length;
+
+  ['all', 'unpaid', 'paid'].forEach(f => {
+    const btn = document.getElementById(`pay-filter-${f}`);
+    if (btn) btn.classList.toggle('active', paymentStatusFilter === f);
+  });
+  const cardUnpaid = document.getElementById('pay-card-unpaid');
+  const cardPaid   = document.getElementById('pay-card-paid');
+  if (cardUnpaid) cardUnpaid.classList.toggle('active-filter', paymentStatusFilter === 'unpaid');
+  if (cardPaid)   cardPaid.classList.toggle('active-filter', paymentStatusFilter === 'paid');
+
+  // Apply search & group filters
+  const query = (document.getElementById('pay-search')?.value || '').trim().toLowerCase();
+  const matchesFilter = (s) => {
+    if (prevGroup) {
+      if (prevGroup === '__nogroup__' && s.groupId) return false;
+      if (prevGroup !== '__nogroup__' && s.groupId !== prevGroup) return false;
+    }
+    if (query) {
+      const gName = s.groupId ? (groupMap[s.groupId] || '') : '';
+      return s.name.toLowerCase().includes(query) ||
+             (s.login && s.login.toLowerCase().includes(query)) ||
+             gName.toLowerCase().includes(query);
+    }
+    return true;
+  };
+
+  const filteredUnpaid = allUnpaid.filter(item => matchesFilter(item.student));
+  const filteredPaid   = allPaid.filter(item => matchesFilter(item.student));
+
+  const listWrap = document.getElementById('teacher-payments-list');
+  if (!listWrap) return;
+
+  if (!allStudents.length) {
+    listWrap.innerHTML = `
+      <div class="empty-main">
+        <i class="fas fa-users"></i>
+        <p>Hali o'quvchi qo'shilmagan</p>
+        <span>O'quvchilar guruhlar orqali qo'shiladi</span>
+      </div>`;
+    return;
+  }
+
+  const renderRow = (s, rec) => {
+    const isPaid = Boolean(rec && rec.paid);
+    const gName = s.groupId ? groupMap[s.groupId] : 'Guruhsiz';
+    const paidDateStr = rec && rec.paidAt
+      ? new Date(rec.paidAt).toLocaleDateString('uz-UZ', { day: '2-digit', month: 'short', year: 'numeric' })
+      : '';
+    const amountStr = rec && rec.amount > 0 ? formatSum(rec.amount) : '';
+    const noteStr   = rec && rec.note ? rec.note : '';
+
+    return `
+      <div class="pay-student-row ${isPaid ? 'is-paid' : 'is-unpaid'}">
+        <div class="pay-row-left">
+          <div class="pay-row-avatar ${s.photo ? 'has-photo' : ''}">
+            ${s.photo ? `<img src="${esc(s.photo)}" class="avatar-img" />` : s.name.charAt(0).toUpperCase()}
+          </div>
+          <div class="pay-row-info">
+            <div class="pay-row-name">
+              <span>${esc(s.name)}</span>
+              <span class="student-group-badge" style="font-size:.68rem"><i class="fas fa-layer-group"></i> ${esc(gName)}</span>
+            </div>
+            <div class="pay-row-meta">
+              <span><i class="fas fa-at"></i> ${esc(s.login || s.code)}</span>
+              ${isPaid && paidDateStr ? `<span>· <i class="fas fa-calendar-check"></i> ${paidDateStr}</span>` : ''}
+              ${isPaid && amountStr ? `<span>· <b style="color:#4ade80">${amountStr}</b></span>` : ''}
+              ${isPaid && noteStr ? `<span>· <i class="fas fa-comment-dots"></i> ${esc(noteStr)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="pay-row-right">
+          ${isPaid ? `
+            <span class="pay-status-badge paid"><i class="fas fa-check-circle"></i> To'lov qilgan</span>
+            <button type="button" class="btn-pay-edit" onclick="openPaymentMarkModal('${s.id}','${monthKey}')" title="Summa / izoh tahrirlash">
+              <i class="fas fa-pen"></i>
+            </button>
+            <button type="button" class="btn-mark-unpaid" onclick="markStudentUnpaid('${s.id}','${monthKey}')">
+              <i class="fas fa-rotate-left"></i> Bekor qilish
+            </button>
+          ` : `
+            <span class="pay-status-badge unpaid"><i class="fas fa-exclamation-circle"></i> To'lov qilmagan</span>
+            <button type="button" class="btn-pay-edit" onclick="openPaymentMarkModal('${s.id}','${monthKey}')" title="Summa va izoh bilan belgilash">
+              <i class="fas fa-pen"></i>
+            </button>
+            <button type="button" class="btn-mark-paid" onclick="markStudentPaidQuick('${s.id}','${monthKey}')">
+              <i class="fas fa-check"></i> To'lov qildi
+            </button>
+          `}
+        </div>
+      </div>`;
+  };
+
+  let html = '';
+
+  if (paymentStatusFilter === 'all' || paymentStatusFilter === 'unpaid') {
+    if (filteredUnpaid.length) {
+      html += `
+        <div class="pay-section-block">
+          <div class="pay-section-head unpaid">
+            <span><i class="fas fa-exclamation-triangle"></i> To'lov qilmaganlar — ${formatMonthUz(monthKey)}</span>
+            <span>${filteredUnpaid.length} ta o'quvchi</span>
+          </div>
+          <div class="pay-students-list">
+            ${filteredUnpaid.map(item => renderRow(item.student, null)).join('')}
+          </div>
+        </div>`;
+    } else if (paymentStatusFilter === 'unpaid') {
+      html += `
+        <div class="empty-main" style="border:1px solid rgba(34,197,94,.3);border-radius:var(--radius);padding:38px 20px">
+          <i class="fas fa-check-circle" style="color:var(--plus);opacity:1"></i>
+          <p style="color:var(--green-light)">Barcha o'quvchilar to'lov qilgan!</p>
+          <span>${formatMonthUz(monthKey)} oyi uchun qarzdor o'quvchi yo'q</span>
+        </div>`;
+    }
+  }
+
+  if (paymentStatusFilter === 'all' || paymentStatusFilter === 'paid') {
+    if (filteredPaid.length) {
+      html += `
+        <div class="pay-section-block">
+          <div class="pay-section-head paid">
+            <span><i class="fas fa-check-circle"></i> To'lov qilganlar — ${formatMonthUz(monthKey)}</span>
+            <span>${filteredPaid.length} ta o'quvchi</span>
+          </div>
+          <div class="pay-students-list">
+            ${filteredPaid.map(item => renderRow(item.student, item.rec)).join('')}
+          </div>
+        </div>`;
+    } else if (paymentStatusFilter === 'paid') {
+      html += `
+        <div class="empty-main">
+          <i class="fas fa-receipt"></i>
+          <p>Hali hech kim to'lov qilmagan</p>
+          <span>${formatMonthUz(monthKey)} oyi uchun to'lov qilganlar ro'yxati bo'sh</span>
+        </div>`;
+    }
+  }
+
+  if (!html) {
+    html = `<div class="empty-main"><i class="fas fa-search"></i><p>Hech kim topilmadi</p></div>`;
+  }
+
+  listWrap.innerHTML = html;
+}
+
+function setStudentPaymentRecord(studentId, monthKey, amount, note) {
+  const student = getStudentById(studentId);
+  if (!student) return;
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === (student.teacherId || currentTeacherId));
+  const payments = DB.get(KEY_PAYMENTS, []);
+  const idx = payments.findIndex(p => p.studentId === studentId && p.month === monthKey);
+  const record = {
+    id: idx >= 0 ? payments[idx].id : uid(),
+    teacherId: student.teacherId || currentTeacherId,
+    studentId: student.id,
+    month: monthKey,
+    paid: true,
+    amount: Math.max(0, parseInt(amount, 10) || 0),
+    note: (note || '').trim(),
+    paidAt: new Date().toISOString(),
+    markedBy: teacher ? teacher.name : "O'qituvchi"
+  };
+
+  if (idx >= 0) {
+    payments[idx] = record;
+  } else {
+    payments.unshift(record);
+  }
+  DB.set(KEY_PAYMENTS, payments);
+  updateTeacherPaymentBadge();
+  renderStudentsGrid();
+  if (selectedStudentId === studentId) renderStudentDetail(studentId);
+  renderTeacherPayments();
+}
+
+function markStudentPaidQuick(studentId, monthKey) {
+  const student = getStudentById(studentId);
+  if (!student) return;
+  const settings = getTeacherPaymentSettings(currentTeacherId);
+  setStudentPaymentRecord(studentId, monthKey, settings.defaultAmount || 0, '');
+  toast(`${student.name} — to'lov qilgan deb belgilandi ✅`, 'plus');
+}
+
+function markStudentUnpaid(studentId, monthKey) {
+  const student = getStudentById(studentId);
+  const payments = DB.get(KEY_PAYMENTS, []).filter(p => !(p.studentId === studentId && p.month === monthKey));
+  DB.set(KEY_PAYMENTS, payments);
+  updateTeacherPaymentBadge();
+  renderStudentsGrid();
+  if (selectedStudentId === studentId) renderStudentDetail(studentId);
+  renderTeacherPayments();
+  if (student) toast(`${student.name} — to'lov qilmagan holatga qaytarildi`, 'minus');
+}
+
+function toggleSelectedStudentPayment() {
+  if (!selectedStudentId) return;
+  const curMonth = getCurrentMonthKey();
+  if (isStudentPaidForMonth(selectedStudentId, curMonth)) {
+    markStudentUnpaid(selectedStudentId, curMonth);
+  } else {
+    markStudentPaidQuick(selectedStudentId, curMonth);
+  }
+}
+
+function openPaymentMarkModal(studentId, monthKey) {
+  const student = getStudentById(studentId);
+  if (!student) return;
+  editingPaymentTarget = { studentId, month: monthKey };
+  const rec = getPaymentRecord(studentId, monthKey);
+  const settings = getTeacherPaymentSettings(currentTeacherId);
+
+  document.getElementById('pm-modal-title').textContent = student.name;
+  document.getElementById('pm-modal-sub').textContent   = `${formatMonthUz(monthKey)} oyi to'lovi`;
+  document.getElementById('pm-amount').value = rec ? (rec.amount || '') : (settings.defaultAmount || '');
+  document.getElementById('pm-note').value   = rec ? (rec.note || '') : '';
+  document.getElementById('pm-unpaid-btn').style.display = (rec && rec.paid) ? 'flex' : 'none';
+  document.getElementById('payment-mark-modal').classList.add('open');
+}
+
+function closePaymentMarkModal() {
+  editingPaymentTarget = null;
+  document.getElementById('payment-mark-modal').classList.remove('open');
+}
+
+function savePaymentMarkModal() {
+  if (!editingPaymentTarget) return;
+  const { studentId, month } = editingPaymentTarget;
+  const student = getStudentById(studentId);
+  const amount = document.getElementById('pm-amount').value;
+  const note   = document.getElementById('pm-note').value;
+  setStudentPaymentRecord(studentId, month, amount, note);
+  closePaymentMarkModal();
+  if (student) toast(`${student.name} to'lovi saqlandi ✅`, 'plus');
+}
+
+function unmarkPaymentFromModal() {
+  if (!editingPaymentTarget) return;
+  const { studentId, month } = editingPaymentTarget;
+  markStudentUnpaid(studentId, month);
+  closePaymentMarkModal();
+}
+
+function openPaymentSettingsModal() {
+  const settings = getTeacherPaymentSettings(currentTeacherId);
+  document.getElementById('ps-default-amount').value = settings.defaultAmount || '';
+  document.getElementById('ps-note').value = settings.note || '';
+  document.getElementById('payment-settings-modal').classList.add('open');
+}
+
+function closePaymentSettingsModal() {
+  document.getElementById('payment-settings-modal').classList.remove('open');
+}
+
+function savePaymentSettings() {
+  if (!currentTeacherId) return;
+  const all = DB.get(KEY_PAYMENT_SETTINGS, {});
+  all[currentTeacherId] = {
+    defaultAmount: Math.max(0, parseInt(document.getElementById('ps-default-amount').value, 10) || 0),
+    note: (document.getElementById('ps-note').value || '').trim()
+  };
+  DB.set(KEY_PAYMENT_SETTINGS, all);
+  closePaymentSettingsModal();
+  toast("To'lov sozlamalari saqlandi", 'plus');
+}
+
+// ===== STUDENT PAYMENT UI =====
+function updateStudentPaymentIndicators(student) {
+  if (!student) return;
+  const curMonth = getCurrentMonthKey();
+  const isPaid = isStudentPaidForMonth(student.id, curMonth);
+
+  const dot = document.getElementById('s-pay-tab-dot');
+  if (dot) dot.style.display = isPaid ? 'none' : 'inline-flex';
+
+  const heroChip = document.getElementById('s-pay-hero-chip');
+  const heroText = document.getElementById('s-pay-hero-text');
+  if (heroChip && heroText) {
+    heroChip.classList.remove('pay-chip-unpaid', 'pay-chip-paid');
+    if (isPaid) {
+      heroChip.classList.add('pay-chip-paid');
+      heroChip.querySelector('i').className = 'fas fa-check-circle';
+      heroText.textContent = "To'lov qilingan";
+    } else {
+      heroChip.classList.add('pay-chip-unpaid');
+      heroChip.querySelector('i').className = 'fas fa-exclamation-triangle';
+      heroText.textContent = "Siz to'lov qilmagansiz";
+    }
+  }
+}
+
+function renderStudentPaymentTab() {
+  const student = DB.get(KEY_STUDENTS, []).find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+  if (!student) return;
+
+  updateStudentPaymentIndicators(student);
+
+  const curMonth = getCurrentMonthKey();
+  const curRec   = getPaymentRecord(student.id, curMonth);
+  const isPaid   = Boolean(curRec && curRec.paid);
+  const teacher  = DB.get(KEY_TEACHERS, []).find(t => t.id === student.teacherId);
+  const settings = getTeacherPaymentSettings(student.teacherId);
+
+  const statusBox = document.getElementById('s-payment-status-box');
+  if (statusBox) {
+    if (!isPaid) {
+      const feeHtml = settings.defaultAmount > 0
+        ? `<div><i class="fas fa-money-bill-wave" style="color:#fbbf24"></i> Oylik to'lov summasi: <strong>${formatSum(settings.defaultAmount)}</strong></div>`
+        : '';
+      const noteHtml = settings.note
+        ? `<div><i class="fas fa-info-circle" style="color:#60a5fa"></i> Ustoz eslatmasi: <strong>${esc(settings.note)}</strong></div>`
+        : `<div><i class="fas fa-user-tie" style="color:#60a5fa"></i> Iltimos, <strong>${esc(teacher ? teacher.name : 'ustozingiz')}</strong>ga murojaat qilib to'lovni amalga oshiring.</div>`;
+
+      statusBox.innerHTML = `
+        <div class="s-pay-alert-card unpaid">
+          <div class="s-pay-alert-icon"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="s-pay-alert-body">
+            <div class="s-pay-month-pill"><i class="fas fa-calendar-alt"></i> ${formatMonthUz(curMonth)}</div>
+            <div class="s-pay-alert-title">Siz to'lov qilmagansiz!</div>
+            <div class="s-pay-alert-desc">
+              <b>${formatMonthUz(curMonth)}</b> oyi uchun oylik to'lovingiz hali tasdiqlanmagan.
+            </div>
+            <div class="s-pay-extra-box">
+              ${feeHtml}
+              ${noteHtml}
+            </div>
+          </div>
+        </div>`;
+    } else {
+      const paidDateStr = curRec.paidAt
+        ? new Date(curRec.paidAt).toLocaleString('uz-UZ', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : '';
+      const amtHtml  = curRec.amount > 0 ? `<div><i class="fas fa-money-bill-wave" style="color:#4ade80"></i> Summa: <strong>${formatSum(curRec.amount)}</strong></div>` : '';
+      const noteHtml = curRec.note ? `<div><i class="fas fa-comment-dots" style="color:#60a5fa"></i> Izoh: <strong>${esc(curRec.note)}</strong></div>` : '';
+
+      statusBox.innerHTML = `
+        <div class="s-pay-alert-card paid">
+          <div class="s-pay-alert-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="s-pay-alert-body">
+            <div class="s-pay-month-pill"><i class="fas fa-calendar-check"></i> ${formatMonthUz(curMonth)}</div>
+            <div class="s-pay-alert-title">To'lov qilingan!</div>
+            <div class="s-pay-alert-desc">
+              <b>${formatMonthUz(curMonth)}</b> oyi uchun to'lovingiz tasdiqlangan. Rahmat!
+            </div>
+            <div class="s-pay-extra-box">
+              <div><i class="fas fa-clock" style="color:#4ade80"></i> Tasdiqlangan sana: <strong>${paidDateStr}</strong></div>
+              ${amtHtml}
+              ${noteHtml}
+              <div><i class="fas fa-chalkboard-teacher" style="color:#60a5fa"></i> Tasdiqladi: <strong>${esc(curRec.markedBy || (teacher ? teacher.name : "O'qituvchi"))}</strong></div>
+            </div>
+          </div>
+        </div>`;
+    }
+  }
+
+  const histEl = document.getElementById('s-payment-history');
+  if (histEl) {
+    const myPayments = DB.get(KEY_PAYMENTS, [])
+      .filter(p => p.studentId === student.id && p.paid)
+      .sort((a, b) => (b.month || '').localeCompare(a.month || ''));
+
+    if (!myPayments.length) {
+      histEl.innerHTML = `
+        <div class="empty-history">
+          <i class="fas fa-receipt"></i> Hali tasdiqlangan to'lovlar tarixi yo'q
+        </div>`;
+    } else {
+      histEl.innerHTML = `<div class="s-pay-history-list">` + myPayments.map(p => {
+        const dt = p.paidAt ? new Date(p.paidAt).toLocaleDateString('uz-UZ', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+        return `
+          <div class="s-pay-history-item paid">
+            <div class="s-pay-hist-left">
+              <div class="s-pay-hist-icon"><i class="fas fa-check-circle"></i></div>
+              <div>
+                <div class="s-pay-hist-month">${formatMonthUz(p.month)}</div>
+                <div class="s-pay-hist-meta">${dt}${p.note ? ' · ' + esc(p.note) : ''}</div>
+              </div>
+            </div>
+            <div class="s-pay-hist-right">
+              ${p.amount > 0 ? `<div class="s-pay-hist-amount">${formatSum(p.amount)}</div>` : ''}
+              <span class="pay-status-badge paid" style="font-size:.7rem;padding:3px 9px">✅ To'langan</span>
+            </div>
+          </div>`;
+      }).join('') + `</div>`;
+    }
+  }
+}
+
+// ============================================================
+//  AI TEST GENERATOR & QUIZ SYSTEM (HAMMA YO'NALISHLAR UCHUN)
+// ============================================================
+const KEY_AI_TESTS     = 'csh_ai_tests';
+const KEY_TEST_RESULTS = 'csh_test_results';
+
+let aiDraftTest = null;
+let activeStudentQuizState = null; // { testId, answers: {}, submittedResult: null }
+
+const AI_SUBJECT_LABELS = {
+  ingliz_tili: '🇬🇧 Ingliz tili',
+  matematika:  '📐 Matematika',
+  turk_tili:   '🇹🇷 Turk tili',
+  ona_tili:    '🇺🇿 Ona tili',
+  tarix:       '🏛️ Tarix',
+  huquq:       '⚖️ Huquq',
+  fizika:      '⚡ Fizika',
+  kimyo:       '🧪 Kimyo',
+  biologiya:   '🌿 Biologiya',
+  informatika: '💻 Informatika'
+};
+
+function shuffleQuestionOptions(item) {
+  const indexed = item.options.map((text, idx) => ({ text, isCorrect: idx === item.answer }));
+  for (let i = indexed.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+  }
+  return {
+    q: item.q,
+    options: indexed.map(o => o.text),
+    answer: indexed.findIndex(o => o.isCorrect),
+    explain: item.explain || '',
+    tags: item.tags || []
+  };
+}
+
+function rndInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function makeNumericDistractors(correct, spread = 8) {
+  const set = new Set([correct]);
+  let guard = 0;
+  while (set.size < 4 && guard < 40) {
+    guard++;
+    const delta = rndInt(-spread, spread);
+    if (delta !== 0) set.add(correct + delta);
+  }
+  while (set.size < 4) set.add(correct + set.size + 1);
+  return Array.from(set).map(String);
+}
+
+// Dynamic AI generators for STEM & language topics
+function generateDynamicQuestions(subject, topic, difficulty) {
+  const t = (topic || '').toLowerCase();
+  const out = [];
+  const mult = difficulty === 'qiyin' ? 3 : difficulty === 'orta' ? 2 : 1;
+
+  if (subject === 'matematika') {
+    for (let i = 0; i < 4; i++) {
+      if (t.includes('foiz') || t.includes('%')) {
+        const base = rndInt(2, 10) * 50 * mult;
+        const pct = [10, 15, 20, 25, 30, 40][rndInt(0, 5)];
+        const ans = (base * pct) / 100;
+        out.push({
+          q: `${base} sonining ${pct}% i nechaga teng?`,
+          options: makeNumericDistractors(ans, 20),
+          answer: 0,
+          explain: `${base} × ${pct} / 100 = ${ans}`,
+          tags: ['foiz']
+        });
+      } else if (t.includes('kvadrat') || t.includes('ildiz')) {
+        const r = rndInt(3, 9 + mult * 3);
+        out.push({
+          q: `x² = ${r * r} tenglamaning musbat ildizini toping.`,
+          options: makeNumericDistractors(r, 5),
+          answer: 0,
+          explain: `√${r * r} = ${r}`,
+          tags: ['kvadrat', 'ildiz']
+        });
+      } else {
+        const x = rndInt(2, 8 * mult);
+        const a = rndInt(2, 5 + mult);
+        const b = rndInt(3, 15);
+        const c = a * x + b;
+        out.push({
+          q: `Tenglamani yeching: ${a}x + ${b} = ${c}`,
+          options: makeNumericDistractors(x, 6),
+          answer: 0,
+          explain: `${a}x = ${c} - ${b} = ${c - b}, demak x = ${x}`,
+          tags: ['tenglama', 'algebra']
+        });
+      }
+    }
+  } else if (subject === 'fizika') {
+    for (let i = 0; i < 3; i++) {
+      if (t.includes('elektr') || t.includes('om') || t.includes('tok')) {
+        const I = rndInt(2, 6 * mult);
+        const R = rndInt(3, 10);
+        const U = I * R;
+        out.push({
+          q: `Zanjirda qarshilik R = ${R} Om, kuchlanish U = ${U} V bo'lsa, tok kuchi I nechaga teng?`,
+          options: makeNumericDistractors(I, 5).map(v => `${v} A`),
+          answer: 0,
+          explain: `Om qonuni: I = U / R = ${U} / ${R} = ${I} A`,
+          tags: ['elektr', 'om']
+        });
+      } else if (t.includes('tezlik') || t.includes('harakat') || t.includes('mexanika')) {
+        const v = rndInt(5, 15 * mult);
+        const tm = rndInt(2, 8);
+        const s = v * tm;
+        out.push({
+          q: `Jism ${v} m/s o'zgarmas tezlik bilan ${tm} sekund harakatlansa, qancha masofa bosib o'tadi?`,
+          options: makeNumericDistractors(s, 18).map(val => `${val} m`),
+          answer: 0,
+          explain: `s = v × t = ${v} × ${tm} = ${s} m`,
+          tags: ['tezlik', 'mexanika']
+        });
+      } else {
+        const m = rndInt(2, 10 * mult);
+        const a = rndInt(2, 8);
+        const F = m * a;
+        out.push({
+          q: `Massasi m = ${m} kg bo'lgan jismga a = ${a} m/s² tezlanish beradigan kuch F ni toping.`,
+          options: makeNumericDistractors(F, 12).map(val => `${val} N`),
+          answer: 0,
+          explain: `Nyutonning II qonuni: F = m × a = ${m} × ${a} = ${F} N`,
+          tags: ['nyuton', 'kuch']
+        });
+      }
+    }
+  } else if (subject === 'informatika') {
+    for (let i = 0; i < 3; i++) {
+      const dec = rndInt(6, 15 + mult * 10);
+      const bin = dec.toString(2);
+      out.push({
+        q: `O'nlik sanoq sistemasidagi ${dec} soni ikkilik sanoq sistemasida qanday yoziladi?`,
+        options: [bin, (dec + 1).toString(2), (dec - 1).toString(2), (dec + 3).toString(2)],
+        answer: 0,
+        explain: `${dec}₁₀ = ${bin}₂`,
+        tags: ['sanoq', 'ikkilik']
+      });
+    }
+  } else if (subject === 'kimyo') {
+    const mols = [
+      { f: 'H₂O', m: 18 },
+      { f: 'CO₂', m: 44 },
+      { f: 'NH₃', m: 17 },
+      { f: 'CH₄', m: 16 },
+      { f: 'H₂SO₄', m: 98 },
+      { f: 'NaOH', m: 40 }
+    ];
+    const pick = mols[rndInt(0, mols.length - 1)];
+    out.push({
+      q: `${pick.f} moddasining nisbiy molekulyar massasi (Mr) nechaga teng?`,
+      options: makeNumericDistractors(pick.m, 10).map(v => `${v} g/mol`),
+      answer: 0,
+      explain: `${pick.f} uchun Mr = ${pick.m} g/mol`,
+      tags: ['massa', 'molekula']
+    });
+  }
+  return out;
+}
+
+const AI_SUBJECT_BANK = {
+  ingliz_tili: [
+    { q: 'Qaysi gap "Present Simple" zamonida to\'g\'ri tuzilgan?', options: ['She goes to school every day.', 'She going to school every day.', 'She go to school every day.', 'She is go to school every day.'], answer: 0, explain: '3-shaxs birlikda (he/she/it) fe\'lga -s/-es qo\'shiladi.', tags: ['present', 'simple', 'tense'] },
+    { q: '"Present Continuous" zamoni qaysi formula bilan yasaladi?', options: ['am / is / are + V-ing', 'have / has + V3', 'did + V1', 'will + V-ing'], answer: 0, explain: 'Hozirgi davomli zamon to be + V-ing bilan yasaladi.', tags: ['present', 'continuous'] },
+    { q: 'Bo\'sh joyni to\'ldiring: "Yesterday I ___ a great movie."', options: ['watched', 'watch', 'watching', 'have watch'], answer: 0, explain: '"Yesterday" Past Simple zamonini bildiradi.', tags: ['past', 'simple'] },
+    { q: 'Qaysi artikl unli tovush bilan boshlanadigan birlik ot oldidan ishlatiladi?', options: ['an', 'a', 'the', 'many'], answer: 0, explain: 'Unli tovushdan oldin "an" artikli qo\'yiladi (masalan: an apple).', tags: ['article', 'a', 'an'] },
+    { q: '"If it rains tomorrow, we ___ at home." (1st Conditional)', options: ['will stay', 'stayed', 'would stay', 'staying'], answer: 0, explain: '1-tur shart gapda asosiy qism will + V1 bo\'ladi.', tags: ['conditional', 'if'] },
+    { q: '"Passive Voice" (Majhul nisbat) qaysi gapda berilgan?', options: ['The letter was written by Ali.', 'Ali wrote the letter.', 'Ali is writing a letter.', 'Ali will write a letter.'], answer: 0, explain: 'Passive Voice: be + V3 (was written).', tags: ['passive'] },
+    { q: '"much" so\'zi qaysi turdagi otlar bilan ishlatiladi?', options: ['Sanalmaydigan otlar (water, money)', 'Faqat ko\'plik otlar (books)', 'Faqat odamlar', 'Fe\'llar'], answer: 0, explain: 'Uncountable nouns bilan "much" qo\'llanadi.', tags: ['quantifier', 'much', 'many'] },
+    { q: '"Beautiful" so\'zining orttirma (Superlative) darajasi qaysi?', options: ['the most beautiful', 'beautifullest', 'more beautiful', 'very beautiful'], answer: 0, explain: 'Ko\'p bo\'g\'inli sifatlar "the most + adj" bilan yasaladi.', tags: ['adjective', 'degree'] },
+    { q: 'To\'g\'ri predlogni tanlang: "I am interested ___ learning English."', options: ['in', 'on', 'at', 'for'], answer: 0, explain: '"Interested in" qat\'iy birikma hisoblanadi.', tags: ['preposition'] },
+    { q: '"Already" va "just" so\'zlari odatda qaysi zamonda ishlatiladi?', options: ['Present Perfect', 'Past Continuous', 'Future Simple', 'Past Simple only'], answer: 0, explain: 'Present Perfect (have/has + V3) bilan qo\'llanadi.', tags: ['perfect', 'tense'] }
+  ],
+  matematika: [
+    { q: 'Uchburchakning ichki burchaklari yig\'indisi nechaga teng?', options: ['180°', '360°', '90°', '270°'], answer: 0, explain: 'Har qanday uchburchakda ichki burchaklar yig\'indisi 180°.', tags: ['geometriya', 'uchburchak'] },
+    { q: 'Kvadratning tomoni a bo\'lsa, uning yuzasi (S) qanday topiladi?', options: ['S = a²', 'S = 4a', 'S = 2a', 'S = a³'], answer: 0, explain: 'Kvadrat yuzasi tomonining kvadratiga teng.', tags: ['geometriya', 'yuza'] },
+    { q: 'Kvadrat tenglama ax² + bx + c = 0 ning diskriminanti formulasi qaysi?', options: ['D = b² - 4ac', 'D = b² + 4ac', 'D = a² - 4bc', 'D = 2b - 4ac'], answer: 0, explain: 'Standart diskriminant formulasi: D = b² - 4ac.', tags: ['kvadrat', 'diskriminant'] },
+    { q: 'Tub son deb nimaga aytiladi?', options: ['Faqat 1 ga va o\'ziga bo\'linadigan natural son (>1)', 'Juft bo\'lgan har qanday son', '10 dan kichik barcha sonlar', 'Manfiy sonlar'], answer: 0, explain: 'Masalan: 2, 3, 5, 7, 11 — tub sonlar.', tags: ['son', 'tub'] },
+    { q: 'Pifagor teoremasi to\'g\'ri burchakli uchburchakda qanday yoziladi?', options: ['a² + b² = c²', 'a + b = c', 'a² - b² = c', '2a + 2b = c'], answer: 0, explain: 'Katetlar kvadratlari yig\'indisi gipotenuza kvadratiga teng.', tags: ['geometriya', 'pifagor'] },
+    { q: '1/2 + 1/4 yig\'indisi nechaga teng?', options: ['3/4', '2/6', '1/6', '2/4'], answer: 0, explain: '2/4 + 1/4 = 3/4.', tags: ['kasr'] },
+    { q: 'Doira yuzasi formulasi qaysi?', options: ['S = πr²', 'S = 2πr', 'S = πd', 'S = r²'], answer: 0, explain: 'Doira yuzasi S = πr².', tags: ['geometriya', 'doira'] }
+  ],
+  turk_tili: [
+    { q: 'Turk tilida hozirgi davomli zamon (Şimdiki zaman) qo\'shimchasi qaysi?', options: ['-yor (-ıyor/-iyor/-uyor/-üyor)', '-ecek / -acak', '-miş / -mış', '-di / -dı'], answer: 0, explain: '"Geliyorum" — kelayapman.', tags: ['zaman', 'şimdiki'] },
+    { q: '"Evler" so\'zidagi "-ler" qo\'shimchasi nimani bildiradi?', options: ['Ko\'plikni (Çoğul eki)', 'O\'tgan zamonni', 'So\'roqni', 'Egalikni'], answer: 0, explain: '-ler / -lar turk tilida ko\'plik yasaydi.', tags: ['çoğul', 'ek'] },
+    { q: 'Turk tilida "Rahmat" so\'zi qanday aytiladi?', options: ['Teşekkür ederim', 'Günaydın', 'Hoşça kal', 'Lütfen'], answer: 0, explain: 'Teşekkür ederim — rahmat.', tags: ['lugat', 'soz'] },
+    { q: 'So\'roq yuklamasi qaysi gapda to\'g\'ri yozilgan?', options: ['Sen öğrenci misin?', 'Sen öğrencimisin?', 'Sen öğrenci mi sin?', 'Sen öğrenci sun?'], answer: 0, explain: 'Turk tilida "mi / mı / mu / mü" so\'roq yuklamasi alohida yoziladi.', tags: ['soru', 'mı'] },
+    { q: '"Yarın okula ___." (Kelasi zamon — Gelecek zaman)', options: ['gideceğim', 'gittim', 'gidiyorum', 'gitmişim'], answer: 0, explain: '"Yarın" (ertaga) kelasi zamonni (-ecek/-acak) talab qiladi.', tags: ['gelecek', 'zaman'] },
+    { q: '"Kitap" so\'ziga "-da" o\'rin-payt qo\'shimchasi qo\'shilganda qanday o\'zgaradi?', options: ['Kitapta', 'Kitabda', 'Kitapda', 'Kitabta'], answer: 0, explain: 'Fıstıkçı Şahap qoidasiga ko\'ra p dan keyin t keladi: kitapta.', tags: ['ünsüz', 'benzeşmesi'] }
+  ],
+  ona_tili: [
+    { q: 'Shaxs va narsa nomini bildirib, "kim?", "nima?" so\'roqlariga javob bo\'ladigan so\'z turkumi qaysi?', options: ['Ot', 'Sifat', 'Fe\'l', 'Ravish'], answer: 0, explain: 'Ot — predmet va shaxs nomini bildiradi.', tags: ['ot', 'turkum'] },
+    { q: 'Qaysi so\'z imlo jihatidan to\'g\'ri yozilgan?', options: ['Ma\'naviyat', 'Manaviyat', 'Ma\'navyat', 'Maanaviyat'], answer: 0, explain: 'Tutuq belgisi a dan keyin qo\'yiladi: ma\'naviyat.', tags: ['imlo'] },
+    { q: '"Go\'zal" va "chiroyli" so\'zlari o\'zaro qanday so\'zlar?', options: ['Sinonim (ma\'nodosh)', 'Antonim (zid ma\'noli)', 'Omonim (shakldosh)', 'Paronim'], answer: 0, explain: 'Ma\'nosi yaqin so\'zlar sinonim deyiladi.', tags: ['sinonim', 'leksika'] },
+    { q: 'Gapning bosh bo\'laklari qaysilar?', options: ['Ega va kesim', 'Aniqlovchi va to\'ldiruvchi', 'Hol va undalma', 'Kirish so\'z'], answer: 0, explain: 'Ega va kesim gapning grammatik asosidir.', tags: ['gap', 'sintaksis'] },
+    { q: 'Alisher Navoiyning mashhur besh dostonidan iborat asari qanday ataladi?', options: ['Xamsa', 'Boburnoma', 'Devoni lug\'otit turk', 'Qutadg\'u bilig'], answer: 0, explain: 'Navoiy "Xamsa"si 5 ta dostondan iborat.', tags: ['adabiyot', 'navoiy'] },
+    { q: 'Harakat va holatni bildiruvchi so\'z turkumi qaysi?', options: ['Fe\'l', 'Son', 'Olmosh', 'Bog\'lovchi'], answer: 0, explain: 'Fe\'l "nima qildi?", "nima qiladi?" so\'roqlariga javob bo\'ladi.', tags: ['fel'] }
+  ],
+  tarix: [
+    { q: 'Amir Temur qaysi yilda tug\'ilgan?', options: ['1336-yil 9-aprel', '1441-yil 9-fevral', '1483-yil 14-fevral', '1220-yil'], answer: 0, explain: 'Amir Temur 1336-yil 9-aprelda Kesh (Shahrisabz) yaqinida tug\'ilgan.', tags: ['temur', 'ozbekiston'] },
+    { q: 'O\'zbekiston Respublikasining Davlat mustaqilligi qachon e\'lon qilingan?', options: ['1991-yil 31-avgust', '1992-yil 8-dekabr', '1991-yil 1-may', '1990-yil 20-iyun'], answer: 0, explain: '1991-yil 31-avgustda mustaqillik e\'lon qilinib, 1-sentabr Mustaqillik kuni deb belgilangan.', tags: ['mustaqillik'] },
+    { q: 'Mirzo Ulug\'bek rasadxonasi qaysi shaharda qurilgan?', options: ['Samarqand', 'Buxoro', 'Xiva', 'Toshkent'], answer: 0, explain: 'Ulug\'bek rasadxonasi 1420-yillarda Samarqandda barpo etilgan.', tags: ['ulugbek', 'samarqand'] },
+    { q: 'Buyuk Ipak yo\'li qaysi hududlarni birlashtirgan?', options: ['Xitoydan O\'rta Osiyo orqali O\'rta yer dengizi va Yevropagacha', 'Faqat Afrika ichki hududlarini', 'Shimoliy va Janubiy Amerikani', 'Faqat Avstraliyani'], answer: 0, explain: 'Sharq va G\'arbni bog\'lagan qadimgi savdo yo\'li.', tags: ['ipak', 'savdo'] },
+    { q: 'Qadimgi "Avesto" kitobi qaysi dinning muqaddas manbai hisoblanadi?', options: ['Zardushtiylik', 'Buddizm', 'Xristianlik', 'Shamanizm'], answer: 0, explain: '"Avesto" zardushtiylikning muqaddas kitobidir.', tags: ['avesto', 'qadimgi'] },
+    { q: 'Zahiriddin Muhammad Boburning mashhur tarixiy-memuar asari qaysi?', options: ['Boburnoma', 'Temur tuzuklari', 'Shohnoma', 'Al-jabr'], answer: 0, explain: '"Boburnoma" XV-XVI asr tarixining noyob manbaidir.', tags: ['bobur'] }
+  ],
+  huquq: [
+    { q: 'O\'zbekiston Respublikasining Konstitutsiyasi ilk bor qachon qabul qilingan?', options: ['1992-yil 8-dekabr', '1991-yil 31-avgust', '1993-yil 2-sentabr', '1995-yil 1-yanvar'], answer: 0, explain: '8-dekabr — Konstitutsiya kuni.', tags: ['konstitutsiya'] },
+    { q: 'O\'zbekistonda qonun chiqaruvchi oliy organ qaysi?', options: ['Oliy Majlis', 'Vazirlar Mahkamasi', 'Oliy Sud', 'Prokuratura'], answer: 0, explain: 'Oliy Majlis (Qonunchilik palatasi va Senat) qonun chiqaruvchi hokimiyatdir.', tags: ['hokimiyat', 'oliy majlis'] },
+    { q: 'Saylovda ishtirok etish huquqi (faol saylov huquqi) necha yoshdan boshlanadi?', options: ['18 yoshdan', '16 yoshdan', '21 yoshdan', '25 yoshdan'], answer: 0, explain: '18 yoshga to\'lgan fuqarolar saylash huquqiga ega.', tags: ['saylov', 'fuqaro'] },
+    { q: 'Davlat hokimiyati qanday uch tarmoqqa bo\'linadi?', options: ['Qonun chiqaruvchi, ijro etuvchi, sud hokimiyati', 'Soliq, bojxona, bank', 'Maktab, kollej, universitet', 'Shahar, tuman, viloyat'], answer: 0, explain: 'Hokimiyatlar bo\'linishi prinsipi Konstitutsiyada belgilangan.', tags: ['hokimiyat'] },
+    { q: 'Mehnat shartnomasi odatda necha yoshdan boshlab tuzilishi mumkin (umumiy qoida)?', options: ['16 yoshdan', '12 yoshdan', '20 yoshdan', '22 yoshdan'], answer: 0, explain: 'Mehnat kodeksiga ko\'ra umumiy qoida 16 yoshdan.', tags: ['mehnat'] },
+    { q: 'Konstitutsiyaga ko\'ra aybsizlik prezumpsiyasi nimani anglatadi?', options: ['Shaxsning aybi sud hukmi bilan isbotlanmaguncha u aybsiz hisoblanadi', 'Har qanday gumonlanuvchi darhol aybdor', 'Advokat shart emas', 'Sud yopiq o\'tadi'], answer: 0, explain: 'Aybsizlik prezumpsiyasi — asosiy huquqiy kafolat.', tags: ['sud', 'huquq'] }
+  ],
+  fizika: [
+    { q: 'Xalqaro birliklar tizimida (SI) kuch birligi nima?', options: ['Nyuton (N)', 'Joul (J)', 'Vatt (Vt)', 'Paskal (Pa)'], answer: 0, explain: 'Kuch birligi — Nyuton (N).', tags: ['si', 'kuch'] },
+    { q: 'Energiya va ishning SI tizimidagi birligi qaysi?', options: ['Joul (J)', 'Nyuton (N)', 'Amper (A)', 'Volt (V)'], answer: 0, explain: 'Ish va energiya Joulda o\'lchanadi.', tags: ['energiya', 'si'] },
+    { q: 'Erkin tushish tezlanishi (g) Yer yuzasida taxminan nechaga teng?', options: ['9.8 m/s²', '3.14 m/s²', '100 m/s²', '1.6 m/s²'], answer: 0, explain: 'g ≈ 9.8 m/s² (ko\'pincha 10 m/s² deb olinadi).', tags: ['gravitatsiya', 'tezlanish'] },
+    { q: 'Yorug\'likning vakuumdagi tezligi qancha?', options: ['300 000 km/s', '340 m/s', '150 000 km/s', '1000 km/s'], answer: 0, explain: 'c ≈ 3×10⁸ m/s = 300 000 km/s.', tags: ['optika', 'yoruglik'] },
+    { q: 'Bosim formulasi qaysi?', options: ['P = F / S', 'P = m · v', 'P = A · t', 'P = U · I'], answer: 0, explain: 'Bosim kuchning yuzaga nisbatiga teng: P = F/S.', tags: ['bosim'] }
+  ],
+  kimyo: [
+    { q: 'Suv molekulasining kimyoviy formulasi qaysi?', options: ['H₂O', 'CO₂', 'NaCl', 'H₂O₂'], answer: 0, explain: 'Suv 2 ta vodorod va 1 ta kislorod atomidan iborat.', tags: ['suv', 'formula'] },
+    { q: 'Kislorod elementining kimyoviy belgisi nima?', options: ['O', 'K', 'C', 'Os'], answer: 0, explain: 'Oxygenium — O.', tags: ['element', 'davriy'] },
+    { q: 'Neytral muhitda pH ko\'rsatkichi nechaga teng?', options: ['pH = 7', 'pH = 1', 'pH = 14', 'pH = 0'], answer: 0, explain: 'pH < 7 kislotali, pH = 7 neytral, pH > 7 ishqoriy.', tags: ['ph', 'kislota'] },
+    { q: 'Osh tuzining kimyoviy formulasi qaysi?', options: ['NaCl', 'KCl', 'NaOH', 'HCl'], answer: 0, explain: 'Natriy xlorid — NaCl.', tags: ['tuz'] },
+    { q: 'Mendeleyev davriy jadvalidagi 1-element qaysi?', options: ['Vodorod (H)', 'Geliy (He)', 'Kislorod (O)', 'Uglerod (C)'], answer: 0, explain: 'Vodorodning tartib raqami 1.', tags: ['davriy'] },
+    { q: 'Uglerodning valentligi organik birikmalarda odatda nechaga teng?', options: ['4', '1', '2', '6'], answer: 0, explain: 'Uglerod organik kimyoda 4 valentli.', tags: ['organik', 'valentlik'] }
+  ],
+  biologiya: [
+    { q: 'Hujayraning "energetik stansiyasi" deb ataladigan organoid qaysi?', options: ['Mitoxondriya', 'Ribosoma', 'Golji majmuasi', 'Lizosoma'], answer: 0, explain: 'Mitoxondriya ATF energiyasini sintez qiladi.', tags: ['hujayra', 'organoid'] },
+    { q: 'O\'simliklarda fotosintez jarayoni qaysi organoidda kechadi?', options: ['Xloroplast', 'Yadro', 'Vakuola', 'Sentriola'], answer: 0, explain: 'Xloroplastlardagi xlorofill yordamida fotosintez boradi.', tags: ['fotosintez', 'botanika'] },
+    { q: 'Irsiy axborotni saqlovchi asosiy molekula qaysi?', options: ['DNK', 'Glyukoza', 'Kraxmal', 'Xolesterin'], answer: 0, explain: 'DNK (dezoksiribonuklein kislota) irsiy axborot tashuvchisidir.', tags: ['genetika', 'dnk'] },
+    { q: 'Odam yuragi nechta kameradan iborat?', options: ['4 ta (2 bo\'lmacha, 2 qorincha)', '2 ta', '3 ta', '6 ta'], answer: 0, explain: 'Sutemizuvchilar va odam yuragi 4 kamerali.', tags: ['anatomiya', 'yurak'] },
+    { q: 'Oqsillar qaysi organoidda sintezlanadi?', options: ['Ribosoma', 'Xloroplast', 'Lizosoma', 'Plastida'], answer: 0, explain: 'Ribosomalar oqsil sintezi markazidir.', tags: ['hujayra', 'oqsil'] },
+    { q: 'Qonning kislorod tashuvchi qizil hujayralari nima deyiladi?', options: ['Eritrotsitlar', 'Leykotsitlar', 'Trombotsitlar', 'Neyronlar'], answer: 0, explain: 'Eritrotsitlar gemoglobin orqali kislorod tashiydi.', tags: ['anatomiya', 'qon'] }
+  ],
+  informatika: [
+    { q: '1 bayt nechta bitga teng?', options: ['8 bit', '4 bit', '16 bit', '1024 bit'], answer: 0, explain: '1 bayt = 8 bit.', tags: ['xotira', 'bit'] },
+    { q: 'Python tilida ekranga matn chiqarish funksiyasi qaysi?', options: ['print()', 'echo()', 'console.log()', 'printf()'], answer: 0, explain: 'Python\'da chiqarish uchun print() ishlatiladi.', tags: ['python', 'dasturlash'] },
+    { q: 'Veb-sahifaning tuzilishini (skeletini) yaratish uchun qaysi til ishlatiladi?', options: ['HTML', 'SQL', 'Excel', 'BIOS'], answer: 0, explain: 'HTML — HyperText Markup Language.', tags: ['html', 'web'] },
+    { q: '1 Kilobayt (KB) necha baytga teng?', options: ['1024 bayt', '100 bayt', '512 bayt', '2048 bayt'], answer: 0, explain: 'Ikkilik tizimda 1 KB = 2¹⁰ = 1024 bayt.', tags: ['xotira'] },
+    { q: 'Kompyuterning vaqtinchalik tezkor xotirasi nima deb ataladi?', options: ['RAM (Operativ xotira)', 'HDD', 'SSD', 'Printer'], answer: 0, explain: 'RAM — Random Access Memory.', tags: ['xotira', 'apparat'] },
+    { q: 'Algoritmning takrorlanuvchi qadamlar strukturasi nima deyiladi?', options: ['Sikl (Loop)', 'Chiziqli', 'Tarmoqlanuvchi', 'Massiv'], answer: 0, explain: 'Takrorlanish sikl (for/while) orqali bajariladi.', tags: ['algoritm', 'sikl'] }
+  ]
+};
+
+function generateQuestionsForTopic(subject, topic, difficulty, count) {
+  const dynamic = generateDynamicQuestions(subject, topic, difficulty);
+  const bank = AI_SUBJECT_BANK[subject] || AI_SUBJECT_BANK.ingliz_tili;
+  const words = (topic || '').toLowerCase().split(/[\s,.-]+/).filter(w => w.length >= 3);
+
+  // Score bank questions by topic relevance
+  const scoredBank = bank.map(item => {
+    let score = 0;
+    const text = (item.q + ' ' + (item.tags || []).join(' ')).toLowerCase();
+    words.forEach(w => { if (text.includes(w)) score += 3; });
+    return { item, score, rand: Math.random() };
+  }).sort((a, b) => (b.score - a.score) || (a.rand - b.rand)).map(x => x.item);
+
+  const combined = [...dynamic, ...scoredBank];
+  const selected = [];
+  const seen = new Set();
+
+  for (const qItem of combined) {
+    if (selected.length >= count) break;
+    if (seen.has(qItem.q)) continue;
+    seen.add(qItem.q);
+    selected.push(shuffleQuestionOptions(qItem));
+  }
+
+  // If count exceeds bank+dynamic, add topic-contextual review items
+  let extraIdx = 1;
+  while (selected.length < count) {
+    const subjName = (AI_SUBJECT_LABELS[subject] || subject).replace(/^[^\w\u0400-\u04FF]+/, '').trim();
+    const diffLabel = difficulty === 'qiyin' ? 'murakkab' : difficulty === 'oson' ? 'boshlang\'ich' : 'asosiy';
+    selected.push(shuffleQuestionOptions({
+      q: `"${topic}" mavzusi (${subjName}) bo'yicha ${diffLabel} darajadagi ${extraIdx}-nazorat savoli: ushbu mavzuni o'zlashtirishda eng muhim qoida qaysi?`,
+      options: [
+        `Mavzu qoidalarini amaliy misollar bilan mustahkamlash`,
+        `Faqat sarlavhani yodlab olish`,
+        `Mavzuga oid mashqlarni bajarmaslik`,
+        `Tekshiruv testlaridan qochish`
+      ],
+      answer: 0,
+      explain: `Har bir mavzuda nazariya va amaliyot birga olib borilishi kerak.`
+    }));
+    extraIdx++;
+  }
+
+  return selected;
+}
+
+function initAiTestTeacherDefaults() {
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const subjEl = document.getElementById('ai-test-subject');
+  if (subjEl && teacher && teacher.subject && AI_SUBJECT_LABELS[teacher.subject]) {
+    subjEl.value = teacher.subject;
+  }
+  renderAiQuotaBar();
+}
+
+function updateTeacherTestsBadge() {
+  if (!currentTeacherId) return;
+  const results = DB.get(KEY_TEST_RESULTS, []).filter(r => r.teacherId === currentTeacherId);
+  const badge = document.getElementById('t-tests-badge');
+  if (!badge) return;
+  if (results.length > 0) {
+    badge.textContent = results.length > 99 ? '99+' : results.length;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+async function generateAiTestDraft() {
+  const topic      = (document.getElementById('ai-test-topic')?.value || '').trim();
+  const subject    = document.getElementById('ai-test-subject')?.value || 'ingliz_tili';
+  const difficulty = document.getElementById('ai-test-difficulty')?.value || 'orta';
+  const count      = parseInt(document.getElementById('ai-test-count')?.value || '5', 10) || 5;
+
+  if (!topic) {
+    toast("Avval test mavzusini kiriting!", 'error');
+    document.getElementById('ai-test-topic')?.focus();
+    return;
+  }
+
+  // Reja bo'yicha AI test limiti va kutish vaqtini tekshirish
+  syncExpiredMegaProSubscriptions();
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const teacher  = teachers.find(t => t.id === currentTeacherId);
+  const quota    = getTeacherAiQuotaStatus(teacher);
+  if (!quota.canCreate) {
+    toast(`⏳ AI test limiti tugadi (${quota.used}/${quota.limit}). Yana ${quota.waitText} kuting!`, 'error');
+    if (getTeacherPlan(teacher) === 'free') openSubscriptionModal();
+    renderAiQuotaBar();
+    return;
+  }
+
+  const genBtn = document.getElementById('btn-ai-gen');
+  const prevBtnHtml = genBtn ? genBtn.innerHTML : '';
+  if (genBtn) {
+    genBtn.disabled = true;
+    genBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI tuzmoqda...';
+  }
+
+  const subjectLabel = (AI_SUBJECT_LABELS[subject] || subject).replace(/^[^\w\u0400-\u04FF]+/, '').trim();
+  let questions = [];
+  let aiSource = 'local';
+
+  // 1. Serverdagi tekin AI endpoint (/api/ai/generate-test)
+  try {
+    const res = await fetch('/api/ai/generate-test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, subject, subjectLabel, difficulty, count })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.success && Array.isArray(data.questions) && data.questions.length > 0) {
+        questions = data.questions;
+        aiSource = data.source || 'ai';
+      }
+    }
+  } catch {}
+
+  // 2. Agar server endpoint javob bermasa (statik server yoki file://), brauzerdan tekin Pollinations AI
+  if (questions.length === 0) {
+    try {
+      const pRes = await fetch('https://text.pollinations.ai/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [
+            { role: 'system', content: 'Return ONLY valid JSON object: {"questions":[{"q":"...","options":["...","...","...","..."],"answer":0,"explain":"..."}]}. Every question MUST be strictly about the requested topic.' },
+            { role: 'user', content: `Generate ${count} multiple-choice questions in Uzbek strictly about "${topic}" (${subjectLabel}, ${difficulty} difficulty).` }
+          ],
+          model: 'openai',
+          jsonMode: true
+        })
+      });
+      if (pRes.ok) {
+        const txt = await pRes.text();
+        const parsed = JSON.parse(txt.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim());
+        const arr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+        if (arr.length > 0) {
+          questions = arr.filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 4).slice(0, count).map(shuffleQuestionOptions);
+          if (questions.length > 0) aiSource = 'pollinations_ai';
+        }
+      }
+    } catch {}
+  }
+
+  // 3. Pollinations limiti tugagan bo'lsa ham mavzu bo'yicha Wikipedia faktlaridan savol tuzish
+  if (questions.length === 0) {
+    for (const lang of ['uz', 'en']) {
+      try {
+        const sRes = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(topic)}&format=json&srlimit=1&origin=*`);
+        if (!sRes.ok) continue;
+        const sData = await sRes.json();
+        const hit = sData?.query?.search?.[0];
+        if (!hit) continue;
+        const sumRes = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`);
+        if (!sumRes.ok) continue;
+        const sumData = await sumRes.json();
+        const sents = (sumData?.extract || '').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.length >= 25 && s.length <= 240);
+        if (sents.length > 0) {
+          questions = sents.slice(0, count).map(fact => shuffleQuestionOptions({
+            q: `"${sumData.title || topic}" (${subjectLabel}) mavzusi bo'yicha qaysi ma'lumot to'g'ri?`,
+            options: [
+              fact,
+              `${topic} faqat badiiy to'qima bo'lib, ${subjectLabel} faniga aloqasi yo'q.`,
+              `${topic} amaliyotda umuman qo'llanilmaydigan tushunchadir.`,
+              `Bu atama faqat kompyuter o'yinlari uchun yaratilgan nomdir.`
+            ],
+            answer: 0,
+            explain: fact
+          }));
+          aiSource = 'wiki_ai';
+          break;
+        }
+      } catch {}
+    }
+  }
+
+  // Yetishmagan savollar bo'lsa mavzuga mos mahalliy bank bilan to'ldirish
+  if (questions.length < count) {
+    const fallback = generateQuestionsForTopic(subject, topic, difficulty, count);
+    const seenQ = new Set(questions.map(x => x.q));
+    for (const fq of fallback) {
+      if (questions.length >= count) break;
+      if (!seenQ.has(fq.q)) {
+        questions.push(fq);
+        seenQ.add(fq.q);
+      }
+    }
+  }
+
+  if (genBtn) {
+    genBtn.disabled = false;
+    genBtn.innerHTML = prevBtnHtml;
+  }
+
+  aiDraftTest = {
+    title: topic,
+    subject,
+    difficulty,
+    aiSource,
+    questions
+  };
+
+  // Quota slotini qayd etish
+  consumeTeacherAiQuota();
+  renderAiQuotaBar();
+
+  renderAiDraftPreview();
+  const srcTxt = aiSource === 'pollinations_ai' || aiSource === 'gemini_ai'
+    ? '🤖 Real AI'
+    : aiSource === 'wiki_ai'
+      ? '📚 Wikipedia + AI'
+      : '⚡ Tezkor baza';
+  toast(`${srcTxt}: "${topic}" bo'yicha ${questions.length} ta savol tuzildi!`, 'info');
+}
+
+function renderAiDraftPreview() {
+  const box = document.getElementById('ai-draft-preview');
+  if (!box) return;
+  if (!aiDraftTest) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+
+  const groups = getMyGroups();
+  const groupOptions = `<option value="">Barcha o'quvchilar uchun</option>` +
+    groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+
+  const letters = ['A', 'B', 'C', 'D'];
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="ai-preview-head">
+      <div>
+        <span class="ai-subject-chip">${AI_SUBJECT_LABELS[aiDraftTest.subject] || aiDraftTest.subject}</span>
+        <b style="margin-left:8px;font-size:1rem">${esc(aiDraftTest.title)}</b>
+        <span style="margin-left:8px;font-size:.78rem;color:var(--text-muted)">(${aiDraftTest.questions.length} ta savol)</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <select id="ai-draft-group" class="student-group-select" style="font-size:.8rem;padding:7px 12px">
+          ${groupOptions}
+        </select>
+        <button type="button" class="btn-pay-settings" onclick="generateAiTestDraft()" title="Qayta tuzish">
+          <i class="fas fa-sync-alt"></i> Qayta tuzish
+        </button>
+        <button type="button" class="btn-add-student" onclick="publishAiTestDraft()">
+          <i class="fas fa-paper-plane"></i> O'quvchilarga Yuborish
+        </button>
+      </div>
+    </div>
+    <div>
+      ${aiDraftTest.questions.map((qItem, idx) => `
+        <div class="ai-q-preview-card">
+          <div class="ai-q-preview-title">
+            <span>${idx + 1}. ${esc(qItem.q)}</span>
+          </div>
+          <div class="ai-q-opts-grid">
+            ${qItem.options.map((opt, oIdx) => `
+              <div class="ai-q-opt-pill ${oIdx === qItem.answer ? 'correct' : ''}">
+                <b>${letters[oIdx]}.</b> ${esc(opt)} ${oIdx === qItem.answer ? '✓' : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function publishAiTestDraft() {
+  if (!aiDraftTest || !currentTeacherId) return;
+  const groupId = document.getElementById('ai-draft-group')?.value || null;
+  const tests = DB.get(KEY_AI_TESTS, []);
+  tests.unshift({
+    id: uid(),
+    teacherId: currentTeacherId,
+    groupId: groupId || null,
+    title: aiDraftTest.title,
+    subject: aiDraftTest.subject,
+    difficulty: aiDraftTest.difficulty,
+    questions: aiDraftTest.questions,
+    createdAt: new Date().toISOString(),
+    isActive: true
+  });
+  DB.set(KEY_AI_TESTS, tests);
+
+  const title = aiDraftTest.title;
+  aiDraftTest = null;
+  const topicInput = document.getElementById('ai-test-topic');
+  if (topicInput) topicInput.value = '';
+  renderAiDraftPreview();
+  renderTeacherTestsAndResults();
+  updateTeacherTestsBadge();
+  toast(`🚀 "${title}" testi o'quvchilarga yuborildi!`, 'plus');
+}
+
+function deleteAiTest(testId) {
+  if (!confirm("Ushbu AI testni o'chirishni tasdiqlaysizmi?")) return;
+  DB.set(KEY_AI_TESTS, DB.get(KEY_AI_TESTS, []).filter(t => t.id !== testId));
+  DB.set(KEY_TEST_RESULTS, DB.get(KEY_TEST_RESULTS, []).filter(r => r.testId !== testId));
+  renderTeacherTestsAndResults();
+  updateTeacherTestsBadge();
+  toast("Test o'chirildi", 'minus');
+}
+
+function renderTeacherTestsAndResults() {
+  if (!currentTeacherId) return;
+  const tests    = DB.get(KEY_AI_TESTS, []).filter(t => t.teacherId === currentTeacherId);
+  const results  = DB.get(KEY_TEST_RESULTS, []).filter(r => r.teacherId === currentTeacherId);
+  const groups   = getMyGroups();
+  const groupMap = Object.fromEntries(groups.map(g => [g.id, g.name]));
+
+  // Tests list
+  const testsEl = document.getElementById('teacher-tests-list');
+  if (testsEl) {
+    if (!tests.length) {
+      testsEl.innerHTML = `<div class="empty-main" style="padding:30px 12px"><i class="fas fa-robot"></i><p>Hali AI test tuzilmagan</p><span>Yuqorida mavzuni yozib "AI Test Tuzish" ni bosing</span></div>`;
+    } else {
+      testsEl.innerHTML = tests.map(t => {
+        const resCount = results.filter(r => r.testId === t.id).length;
+        const gLabel = t.groupId ? (groupMap[t.groupId] || 'Guruh') : 'Barcha guruhlar';
+        const dt = new Date(t.createdAt).toLocaleDateString('uz-UZ', { day: '2-digit', month: 'short' });
+        return `
+          <div class="ai-test-item">
+            <div class="ai-test-item-top">
+              <div>
+                <div class="ai-test-title">${esc(t.title)}</div>
+                <div class="ai-test-meta">
+                  <span class="ai-subject-chip">${AI_SUBJECT_LABELS[t.subject] || t.subject}</span>
+                  <span><i class="fas fa-question-circle"></i> ${t.questions.length} savol</span>
+                  <span><i class="fas fa-layer-group"></i> ${esc(gLabel)}</span>
+                  <span><i class="fas fa-users"></i> ${resCount} ta topshirdi</span>
+                  <span><i class="fas fa-clock"></i> ${dt}</span>
+                </div>
+              </div>
+              <button type="button" class="offer-del" onclick="deleteAiTest('${t.id}')" title="Testni o'chirish">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  // Results filter dropdown
+  const filterEl = document.getElementById('ai-results-test-filter');
+  const prevFilter = filterEl ? filterEl.value : '';
+  if (filterEl) {
+    filterEl.innerHTML = `<option value="">Barcha testlar (${results.length})</option>` +
+      tests.map(t => {
+        const cnt = results.filter(r => r.testId === t.id).length;
+        return `<option value="${t.id}" ${t.id === prevFilter ? 'selected' : ''}>${esc(t.title)} (${cnt})</option>`;
+      }).join('');
+  }
+
+  const filteredResults = prevFilter ? results.filter(r => r.testId === prevFilter) : results;
+  const resEl = document.getElementById('teacher-test-results-list');
+  if (resEl) {
+    if (!filteredResults.length) {
+      resEl.innerHTML = `<div class="empty-main" style="padding:30px 12px"><i class="fas fa-chart-bar"></i><p>Hali test natijalari yo'q</p><span>O'quvchilar test topshirganda natijalar shu yerda ko'rinadi</span></div>`;
+    } else {
+      resEl.innerHTML = filteredResults.map(r => {
+        const isPerfect = r.percentage === 100;
+        const dt = new Date(r.completedAt).toLocaleString('uz-UZ', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const bonusTxt = r.teacherBonus ? `<span style="color:#4ade80;font-size:.73rem;font-weight:700">· Ustoz: +${r.teacherBonus} ball</span>` : '';
+        return `
+          <div class="ai-result-row ${isPerfect ? 'perfect' : ''}">
+            <div>
+              <div style="font-size:.9rem;font-weight:700;color:var(--text)">
+                ${esc(r.studentName)}
+                ${r.autoBonusAwarded ? `<span class="cashier-badge" style="background:linear-gradient(135deg,#0a7c4f,#12b97a);margin-left:6px;font-size:.65rem">+5 Auto-ball</span>` : ''}
+              </div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:3px">
+                <i class="fas fa-clipboard-check"></i> ${esc(r.testTitle)} · ${dt} ${bonusTxt}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="ai-res-score-pill ${isPerfect ? 'perfect' : 'normal'}">
+                ${r.correct}/${r.total} (${r.percentage}%)
+              </span>
+              <button type="button" class="btn-ai-give-ball" onclick="awardPointsFromTestResult('${r.id}')">
+                <i class="fas fa-plus"></i> Ball Qo'shish
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+}
+
+function awardPointsFromTestResult(resultId) {
+  const results = DB.get(KEY_TEST_RESULTS, []);
+  const res = results.find(r => r.id === resultId);
+  if (!res) return;
+
+  const students = DB.get(KEY_STUDENTS, []);
+  const st = students.find(s => s.id === res.studentId);
+  if (!st) {
+    toast("O'quvchi topilmadi", 'error');
+    return;
+  }
+
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const input = prompt(`${st.name}ga "${res.testTitle}" (${res.percentage}%) testi uchun nechta ball qo'shasiz?`, '5');
+  if (input === null) return;
+  const amount = parseInt(input.trim(), 10);
+  if (isNaN(amount) || amount < 1 || amount > 50) {
+    toast("Ball 1 dan 50 gacha bo'lishi kerak", 'error');
+    return;
+  }
+
+  st.entries = st.entries || [];
+  st.entries.unshift({
+    id: uid(),
+    reason: `📝 Test natijasi: "${res.testTitle}" (${res.percentage}%)`,
+    amount,
+    type: 'plus',
+    date: new Date().toISOString(),
+    givenBy: currentTeacherId,
+    givenByName: teacher ? teacher.name : "O'qituvchi",
+    role: 'teacher'
+  });
+  DB.set(KEY_STUDENTS, students);
+
+  res.teacherBonus = (res.teacherBonus || 0) + amount;
+  DB.set(KEY_TEST_RESULTS, results);
+
+  renderTeacherTestsAndResults();
+  renderTeacherDashboard();
+  toast(`${st.name}ga +${amount} ball qo'shildi!`, 'plus');
+}
+
+// ===== STUDENT AI TESTS =====
+function getAvailableTestsForStudent(student) {
+  if (!student) return [];
+  return DB.get(KEY_AI_TESTS, []).filter(t =>
+    t.teacherId === student.teacherId &&
+    t.isActive !== false &&
+    (!t.groupId || t.groupId === student.groupId)
+  );
+}
+
+function updateStudentTestsBadge(student) {
+  if (!student) return;
+  const tests = getAvailableTestsForStudent(student);
+  const results = DB.get(KEY_TEST_RESULTS, []).filter(r => r.studentId === student.id);
+  const pendingCount = tests.filter(t => !results.some(r => r.testId === t.id)).length;
+  const badge = document.getElementById('s-tests-badge');
+  if (!badge) return;
+  if (pendingCount > 0) {
+    badge.textContent = pendingCount;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function renderStudentTestsTab() {
+  const student = DB.get(KEY_STUDENTS, []).find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+  if (!student) return;
+  updateStudentTestsBadge(student);
+
+  const container = document.getElementById('s-tests-container');
+  if (!container) return;
+
+  if (activeStudentQuizState) {
+    renderActiveStudentQuiz(student, container);
+    return;
+  }
+
+  const tests = getAvailableTestsForStudent(student);
+  const myResults = DB.get(KEY_TEST_RESULTS, []).filter(r => r.studentId === student.id);
+
+  if (!tests.length) {
+    container.innerHTML = `
+      <div class="empty-lessons">
+        <i class="fas fa-robot"></i>
+        <p>Hozircha AI testlar yo'q</p>
+        <span>Ustozingiz yangi test tuzganda shu yerda ko'rinadi</span>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = tests.map(t => {
+    const res = myResults.find(r => r.testId === t.id);
+    const subjLabel = AI_SUBJECT_LABELS[t.subject] || t.subject;
+    const diffLabel = t.difficulty === 'qiyin' ? 'Qiyin' : t.difficulty === 'oson' ? 'Oson' : "O'rta";
+    return `
+      <div class="s-test-card ${res ? 'completed' : ''}">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px">
+            <span class="ai-subject-chip">${subjLabel}</span>
+            <span style="font-size:.72rem;color:var(--text-muted);font-weight:600">${diffLabel} · ${t.questions.length} savol</span>
+          </div>
+          <div style="font-size:1.05rem;font-weight:700;color:var(--text)">${esc(t.title)}</div>
+          ${res ? `
+            <div style="font-size:.8rem;color:var(--green-light);margin-top:4px;font-weight:600">
+              ✅ Topshirilgan: ${res.correct}/${res.total} (${res.percentage}%)
+              ${res.autoBonusAwarded ? ' · 🎉 +5 ball berildi!' : ''}
+            </div>` : `
+            <div style="font-size:.78rem;color:var(--text-muted);margin-top:4px">
+              🏆 100% natija qilsangiz reytingingizga avtomatik <b>+5 ball</b> qo'shiladi!
+            </div>`}
+        </div>
+        <div>
+          <button type="button" class="btn-ai-generate" style="height:auto;padding:10px 18px;font-size:.84rem" onclick="startStudentTest('${t.id}')">
+            <i class="fas fa-${res ? 'redo' : 'play'}"></i> ${res ? "Qayta yechish / Ko'rish" : "Testni Boshlash"}
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function startStudentTest(testId) {
+  activeStudentQuizState = {
+    testId,
+    answers: {},
+    submittedResult: null
+  };
+  renderStudentTestsTab();
+}
+
+function closeStudentQuiz() {
+  activeStudentQuizState = null;
+  renderStudentTestsTab();
+}
+
+function selectStudentQuizOption(qIndex, optIndex) {
+  if (!activeStudentQuizState || activeStudentQuizState.submittedResult) return;
+  activeStudentQuizState.answers[qIndex] = optIndex;
+  renderStudentTestsTab();
+}
+
+function renderActiveStudentQuiz(student, container) {
+  const test = DB.get(KEY_AI_TESTS, []).find(t => t.id === activeStudentQuizState.testId);
+  if (!test) {
+    activeStudentQuizState = null;
+    renderStudentTestsTab();
+    return;
+  }
+
+  const total = test.questions.length;
+  const answeredCount = Object.keys(activeStudentQuizState.answers).length;
+  const pctProgress = total ? Math.round((answeredCount / total) * 100) : 0;
+  const letters = ['A', 'B', 'C', 'D'];
+  const subRes = activeStudentQuizState.submittedResult;
+
+  let resultBannerHtml = '';
+  if (subRes) {
+    const isPerfect = subRes.percentage === 100;
+    resultBannerHtml = `
+      <div class="s-quiz-result-banner ${isPerfect ? 'perfect' : 'normal'}">
+        <div style="font-size:2.2rem;margin-bottom:6px">${isPerfect ? '🏆🎉' : '📊'}</div>
+        <h3 style="margin:0 0 6px;font-size:1.3rem">${subRes.correct} / ${subRes.total} (${subRes.percentage}%)</h3>
+        ${isPerfect ? `
+          <p style="margin:0;color:#86efac;font-weight:700">
+            ${subRes.justAwarded ? "Tabriklaymiz! 100% natija uchun reytingingizga avtomatik +5 ball qo'shildi!" : "100% natija! (+5 ball avvalroq reytingga qo'shilgan)"}
+          </p>` : `
+          <p style="margin:0;color:var(--text-muted);font-size:.88rem">
+            100% natija qilsangiz reytingingizga avtomatik +5 ball qo'shiladi! Qayta urinib ko'rishingiz mumkin.
+          </p>`}
+      </div>`;
+  }
+
+  container.innerHTML = `
+    <div class="s-quiz-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div>
+          <span class="ai-subject-chip">${AI_SUBJECT_LABELS[test.subject] || test.subject}</span>
+          <h3 style="margin:6px 0 0;font-size:1.15rem">${esc(test.title)}</h3>
+        </div>
+        <button type="button" class="btn-pay-settings" onclick="closeStudentQuiz()">
+          <i class="fas fa-arrow-left"></i> Ro'yxatga qaytish
+        </button>
+      </div>
+
+      <div class="s-quiz-progress-wrap">
+        <div class="s-quiz-progress-bar" style="width:${subRes ? 100 : pctProgress}%"></div>
+      </div>
+
+      ${resultBannerHtml}
+
+      ${test.questions.map((qItem, qIdx) => {
+        const chosen = activeStudentQuizState.answers[qIdx];
+        return `
+          <div class="s-quiz-q-card">
+            <div class="s-quiz-q-text">${qIdx + 1}. ${esc(qItem.q)}</div>
+            <div class="s-quiz-options">
+              ${qItem.options.map((opt, oIdx) => {
+                let cls = '';
+                if (subRes) {
+                  if (oIdx === qItem.answer) cls = 'correct-ans';
+                  else if (chosen === oIdx && chosen !== qItem.answer) cls = 'wrong-ans';
+                } else if (chosen === oIdx) {
+                  cls = 'selected';
+                }
+                return `
+                  <button type="button" class="s-quiz-opt ${cls}" ${subRes ? 'disabled' : ''} onclick="selectStudentQuizOption(${qIdx}, ${oIdx})">
+                    <b>${letters[oIdx]}.</b> <span>${esc(opt)}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+            ${subRes && qItem.explain ? `<div style="margin-top:8px;font-size:.76rem;color:var(--text-muted)"><i class="fas fa-lightbulb" style="color:#fbbf24"></i> ${esc(qItem.explain)}</div>` : ''}
+          </div>`;
+      }).join('')}
+
+      ${!subRes ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px">
+          <span style="font-size:.82rem;color:var(--text-muted)">Javob berildi: <b>${answeredCount}/${total}</b></span>
+          <button type="button" class="btn-add-student" onclick="submitStudentTest()">
+            <i class="fas fa-check-double"></i> Testni Yakunlash
+          </button>
+        </div>` : ''}
+    </div>
+  `;
+}
+
+function submitStudentTest() {
+  if (!activeStudentQuizState || activeStudentQuizState.submittedResult) return;
+  const students = DB.get(KEY_STUDENTS, []);
+  const student = students.find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+  if (!student) return;
+
+  const test = DB.get(KEY_AI_TESTS, []).find(t => t.id === activeStudentQuizState.testId);
+  if (!test) return;
+
+  const total = test.questions.length;
+  if (Object.keys(activeStudentQuizState.answers).length < total) {
+    toast("Iltimos, barcha savollarga javob bering!", 'error');
+    return;
+  }
+
+  let correct = 0;
+  test.questions.forEach((qItem, idx) => {
+    if (activeStudentQuizState.answers[idx] === qItem.answer) correct++;
+  });
+  const percentage = total ? Math.round((correct / total) * 100) : 0;
+
+  const results = DB.get(KEY_TEST_RESULTS, []);
+  const prevIdx = results.findIndex(r => r.testId === test.id && r.studentId === student.id);
+  const alreadyAwarded = prevIdx >= 0 && Boolean(results[prevIdx].autoBonusAwarded);
+
+  let justAwarded = false;
+  if (percentage === 100 && !alreadyAwarded) {
+    student.entries = student.entries || [];
+    student.entries.unshift({
+      id: uid(),
+      reason: `🤖 AI Test: "${test.title}" (100% natija)`,
+      amount: 5,
+      type: 'plus',
+      date: new Date().toISOString(),
+      givenBy: 'ai_test',
+      givenByName: 'AI Test Tizimi',
+      role: 'AI'
+    });
+    DB.set(KEY_STUDENTS, students);
+    justAwarded = true;
+  }
+
+  const newRec = {
+    id: prevIdx >= 0 ? results[prevIdx].id : uid(),
+    testId: test.id,
+    testTitle: test.title,
+    teacherId: test.teacherId,
+    studentId: student.id,
+    studentName: student.name,
+    correct,
+    total,
+    percentage,
+    autoBonusAwarded: alreadyAwarded || justAwarded,
+    teacherBonus: prevIdx >= 0 ? (results[prevIdx].teacherBonus || 0) : 0,
+    completedAt: new Date().toISOString()
+  };
+
+  if (prevIdx >= 0) results[prevIdx] = newRec;
+  else results.unshift(newRec);
+  DB.set(KEY_TEST_RESULTS, results);
+
+  activeStudentQuizState.submittedResult = { ...newRec, justAwarded };
+
+  renderStudentHome(student);
+  renderStudentTestsTab();
+
+  if (justAwarded) {
+    toast("🎉 100% natija! Reytingingizga avtomatik +5 ball qo'shildi!", 'plus');
+  } else {
+    toast(`Test yakunlandi: ${correct}/${total} (${percentage}%)`, percentage === 100 ? 'plus' : 'info');
+  }
+}
+
+// ============================================================
+//  SUBSCRIPTION PLANS (TEKIN vs MEGA PRO), QR PAYMENT & ADMIN
+// ============================================================
+const KEY_ADMIN_AUTH   = 'csh_admin_auth';
+const KEY_SUB_CONFIG   = 'csh_sub_config';
+const KEY_SUB_REQUESTS = 'csh_sub_requests';
+
+function getAdminCredentials() {
+  const saved = DB.get(KEY_ADMIN_AUTH, null);
+  return {
+    login: (saved && saved.login) ? saved.login : ADMIN_LOGIN,
+    password: (saved && saved.password) ? saved.password : ADMIN_PASSWORD
+  };
+}
+
+function formatUzs(amount) {
+  const n = Number(amount) || 0;
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' UZS';
+}
+
+function getSubConfig() {
+  const saved = DB.get(KEY_SUB_CONFIG, null);
+  return {
+    cardNumber: (saved && saved.cardNumber) ? saved.cardNumber : '8600 0000 0000 0000',
+    cardHolder: (saved && saved.cardHolder) ? saved.cardHolder : 'CASHIER CRM ADMIN',
+    phoneNumber: (saved && saved.phoneNumber) ? saved.phoneNumber : '+998 90 000 00 00',
+    price: (saved && Number(saved.price) > 0) ? Number(saved.price) : 25000
+  };
+}
+
+const MEGA_PRO_DAYS = 31;
+const MEGA_PRO_DURATION_MS = MEGA_PRO_DAYS * 24 * 60 * 60 * 1000;
+
+function getTeacherPlan(teacher) {
+  if (!teacher || teacher.subscription !== 'mega_pro') return 'free';
+  if (teacher.megaProExpiresAt && Date.now() >= Number(teacher.megaProExpiresAt)) {
+    return 'free';
+  }
+  return 'mega_pro';
+}
+
+function getMegaProRemainingText(teacher) {
+  if (!teacher || teacher.subscription !== 'mega_pro') return '';
+  if (!teacher.megaProExpiresAt) return '31 kun';
+  const leftMs = Number(teacher.megaProExpiresAt) - Date.now();
+  if (leftMs <= 0) return 'Muddati tugagan';
+  const days = Math.ceil(leftMs / (24 * 60 * 60 * 1000));
+  const expDate = new Date(Number(teacher.megaProExpiresAt)).toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return `${days} kun qoldi · ${expDate} gacha`;
+}
+
+function syncExpiredMegaProSubscriptions() {
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const now = Date.now();
+  let changed = false;
+  let currentExpired = false;
+
+  teachers.forEach(t => {
+    if (t.subscription === 'mega_pro') {
+      if (!t.megaProExpiresAt) {
+        t.megaProGrantedAt = now;
+        t.megaProExpiresAt = now + MEGA_PRO_DURATION_MS;
+        changed = true;
+      } else if (now >= Number(t.megaProExpiresAt)) {
+        t.subscription = 'free';
+        t.megaProGrantedAt = null;
+        t.megaProExpiresAt = null;
+        changed = true;
+        if (typeof currentTeacherId !== 'undefined' && t.id === currentTeacherId) {
+          currentExpired = true;
+        }
+      }
+    }
+  });
+
+  if (changed) {
+    DB.set(KEY_TEACHERS, teachers);
+    if (currentExpired && typeof toast === 'function') {
+      toast("⏳ Mega Pro obunangiz muddati (31 kun) tugadi. Tekin rejaga o'tildi.", 'minus');
+    }
+  }
+}
+
+function getPlanLimits(plan) {
+  if (plan === 'mega_pro') {
+    return {
+      name: 'Mega Pro',
+      maxGroups: 20,
+      maxStudentsPerGroup: 50,
+      testQuota: 2,
+      testCooldownHours: 12,
+      testCooldownMs: 12 * 3600 * 1000
+    };
+  }
+  return {
+    name: 'Tekin CashierCRM',
+    maxGroups: 5,
+    maxStudentsPerGroup: 30,
+    testQuota: 1,
+    testCooldownHours: 48,
+    testCooldownMs: 48 * 3600 * 1000
+  };
+}
+
+function formatWaitDuration(ms) {
+  const totalMin = Math.max(1, Math.ceil(ms / 60000));
+  const hrs = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  if (hrs >= 24) {
+    const days = Math.floor(hrs / 24);
+    const remH = hrs % 24;
+    return `${days} kun ${remH} soat`;
+  }
+  return hrs > 0 ? `${hrs} soat ${mins} daqiqa` : `${mins} daqiqa`;
+}
+
+function getTeacherAiQuotaStatus(teacher) {
+  const plan = getTeacherPlan(teacher);
+  const limits = getPlanLimits(plan);
+  const now = Date.now();
+  const rawLog = Array.isArray(teacher?.aiTestLog) ? teacher.aiTestLog : [];
+  const activeLog = rawLog.filter(ts => (now - ts) < limits.testCooldownMs).sort((a, b) => a - b);
+  const used = activeLog.length;
+  const remaining = Math.max(0, limits.testQuota - used);
+  const canCreate = remaining > 0;
+  const oldestTs = activeLog[0] || now;
+  const waitMs = canCreate ? 0 : Math.max(0, (oldestTs + limits.testCooldownMs) - now);
+  return {
+    plan,
+    limits,
+    used,
+    limit: limits.testQuota,
+    remaining,
+    canCreate,
+    waitMs,
+    waitText: waitMs > 0 ? formatWaitDuration(waitMs) : ''
+  };
+}
+
+function consumeTeacherAiQuota() {
+  if (!currentTeacherId) return;
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const idx = teachers.findIndex(t => t.id === currentTeacherId);
+  if (idx === -1) return;
+  const limits = getPlanLimits(getTeacherPlan(teachers[idx]));
+  const now = Date.now();
+  const log = (Array.isArray(teachers[idx].aiTestLog) ? teachers[idx].aiTestLog : [])
+    .filter(ts => (now - ts) < limits.testCooldownMs);
+  log.push(now);
+  teachers[idx].aiTestLog = log;
+  DB.set(KEY_TEACHERS, teachers);
+}
+
+function renderAiQuotaBar() {
+  const bar = document.getElementById('ai-quota-bar');
+  if (!bar) return;
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  if (!teacher) return;
+  const q = getTeacherAiQuotaStatus(teacher);
+  const cooldownLabel = q.plan === 'mega_pro' ? '12 soat' : '2 kun (48 soat)';
+
+  bar.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="plan-limit-pill ${!q.canCreate ? 'warn' : ''}">
+        <i class="fas fa-${q.plan === 'mega_pro' ? 'crown' : 'bolt'}"></i> ${q.limits.name}
+      </span>
+      <span>
+        AI Test limiti: <b>${q.remaining} / ${q.limit}</b> qoldi (so'ng ${cooldownLabel} kutish)
+      </span>
+      ${!q.canCreate ? `<span style="color:#fca5a5;font-weight:700"><i class="fas fa-hourglass-half"></i> Kutish vaqti: ${q.waitText}</span>` : ''}
+    </div>
+    ${q.plan === 'free' ? `
+      <button type="button" class="btn-pay-settings" style="border-color:rgba(245,158,11,.5);color:#fde68a" onclick="openSubscriptionModal()">
+        <i class="fas fa-crown"></i> Mega Pro olish
+      </button>` : ''}
+  `;
+}
+
+function updateTeacherPlanBadge() {
+  if (!currentTeacherId) return;
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const badge = document.getElementById('teacher-plan-badge');
+  if (!badge || !teacher) return;
+  const plan = getTeacherPlan(teacher);
+  badge.classList.toggle('mega-pro', plan === 'mega_pro');
+  if (plan === 'mega_pro') {
+    const rem = getMegaProRemainingText(teacher);
+    badge.innerHTML = `<i class="fas fa-crown"></i> MEGA PRO`;
+    badge.title = `Mega Pro (${rem})`;
+  } else {
+    badge.innerHTML = '<i class="fas fa-bolt"></i> Tekin';
+    badge.title = 'Obuna rejasi';
+  }
+}
+
+function openSubscriptionModal() {
+  syncExpiredMegaProSubscriptions();
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  if (!teacher) return;
+  const plan = getTeacherPlan(teacher);
+  const cfg  = getSubConfig();
+  const priceText = formatUzs(cfg.price);
+
+  document.getElementById('sub-modal-current').textContent = plan === 'mega_pro'
+    ? `Joriy reja: 👑 Mega Pro (${getMegaProRemainingText(teacher)})`
+    : `Joriy reja: ⚡ Tekin CashierCRM`;
+  document.getElementById('plan-card-free').classList.toggle('current', plan === 'free');
+  document.getElementById('plan-card-pro').classList.toggle('current', plan === 'mega_pro');
+  document.getElementById('sub-pro-price-label').innerHTML = `${priceText} <span style="font-size:.78rem;font-weight:600;color:var(--text-muted)">/ 1 oy (31 kun)</span>`;
+  const inlinePrice = document.getElementById('sub-inline-price');
+  if (inlinePrice) inlinePrice.textContent = priceText;
+
+  const upgSec = document.getElementById('sub-upgrade-section');
+  if (upgSec) upgSec.style.display = plan === 'mega_pro' ? 'none' : 'block';
+
+  const refCode = `MEGAPRO-${(teacher.username || teacher.id).toUpperCase()}`;
+  document.getElementById('sub-card-display').textContent = cfg.cardNumber;
+  document.getElementById('sub-holder-display').textContent = cfg.cardHolder;
+  document.getElementById('sub-ref-display').textContent = refCode;
+
+  const phoneEl = document.getElementById('sub-phone-display');
+  if (phoneEl) {
+    phoneEl.textContent = cfg.phoneNumber;
+    phoneEl.href = 'tel:' + String(cfg.phoneNumber || '').replace(/\s+/g, '');
+  }
+
+  const proofEl = document.getElementById('sub-pay-proof');
+  if (proofEl) proofEl.value = '';
+
+  document.getElementById('subscription-modal').classList.add('open');
+}
+
+function closeSubscriptionModal() {
+  document.getElementById('subscription-modal').classList.remove('open');
+}
+
+function copySubCardNumber() {
+  const cfg = getSubConfig();
+  const clean = String(cfg.cardNumber || '').replace(/\s+/g, '');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(clean).then(() => toast('Karta raqami nusxalandi!', 'info')).catch(() => toast(cfg.cardNumber, 'info'));
+  } else {
+    toast(cfg.cardNumber, 'info');
+  }
+}
+
+function copySubPhoneNumber() {
+  const cfg = getSubConfig();
+  const clean = String(cfg.phoneNumber || '').trim();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(clean).then(() => toast('Telefon raqami nusxalandi!', 'info')).catch(() => toast(clean, 'info'));
+  } else {
+    toast(clean, 'info');
+  }
+}
+
+function submitMegaProPaymentRequest() {
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  if (!teacher) return;
+  if (getTeacherPlan(teacher) === 'mega_pro') {
+    toast('Sizda allaqachon Mega Pro faol!', 'info');
+    return;
+  }
+
+  const proof = (document.getElementById('sub-pay-proof')?.value || '').trim();
+  if (!proof) {
+    toast("To'lov cheki yoki kartangiz oxirgi 4 raqamini yozing!", 'error');
+    document.getElementById('sub-pay-proof')?.focus();
+    return;
+  }
+
+  const cfg = getSubConfig();
+  const refCode = `MEGAPRO-${(teacher.username || teacher.id).toUpperCase()}`;
+  const reqs = DB.get(KEY_SUB_REQUESTS, []);
+  reqs.unshift({
+    id: uid(),
+    teacherId: teacher.id,
+    teacherName: teacher.name,
+    teacherUsername: teacher.username,
+    refCode,
+    amount: cfg.price,
+    proof,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  });
+  DB.set(KEY_SUB_REQUESTS, reqs);
+  closeSubscriptionModal();
+  toast("To'lov so'rovingiz adminga yuborildi! Tasdiqlangach Mega Pro faollashadi.", 'plus');
+}
+
+// ===== ADMIN PANEL: CARD QR, CREDENTIALS & MEGA PRO =====
+function updateAdminSubReqBadge() {
+  const pendingCount = DB.get(KEY_SUB_REQUESTS, []).filter(r => r.status === 'pending').length;
+  const badge = document.getElementById('adm-sub-req-badge');
+  if (!badge) return;
+  if (pendingCount > 0) {
+    badge.textContent = pendingCount;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function renderAdminSubsPanel() {
+  syncExpiredMegaProSubscriptions();
+  const cfg = getSubConfig();
+  const creds = getAdminCredentials();
+
+  const cardEl   = document.getElementById('adm-qr-card');
+  const holderEl = document.getElementById('adm-qr-holder');
+  const phoneEl  = document.getElementById('adm-pay-phone');
+  const priceEl  = document.getElementById('adm-qr-price');
+  if (cardEl)   cardEl.value   = cfg.cardNumber;
+  if (holderEl) holderEl.value = cfg.cardHolder;
+  if (phoneEl)  phoneEl.value  = cfg.phoneNumber;
+  if (priceEl)  priceEl.value  = cfg.price;
+
+  const loginEl = document.getElementById('adm-new-login');
+  const p1El    = document.getElementById('adm-new-pass');
+  const p2El    = document.getElementById('adm-new-pass2');
+  if (loginEl) loginEl.value = creds.login;
+  if (p1El)    p1El.value    = '';
+  if (p2El)    p2El.value    = '';
+
+  // Render QR Payment requests
+  const reqs = DB.get(KEY_SUB_REQUESTS, []);
+  const reqWrap = document.getElementById('adm-sub-requests-list');
+  if (reqWrap) {
+    if (!reqs.length) {
+      reqWrap.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:.85rem">Hozircha QR to'lov so'rovlari yo'q</div>`;
+    } else {
+      reqWrap.innerHTML = reqs.map(r => {
+        const dt = new Date(r.createdAt).toLocaleString('uz-UZ', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const stBadge = r.status === 'approved'
+          ? `<span class="pay-status-badge paid">✅ Tasdiqlangan</span>`
+          : r.status === 'rejected'
+            ? `<span class="pay-status-badge unpaid">❌ Rad etilgan</span>`
+            : `<span class="pay-status-badge" style="background:rgba(245,158,11,.15);color:#fde68a;border:1px solid rgba(245,158,11,.4)">⏳ Kutilmoqda</span>`;
+        return `
+          <div class="adm-req-row ${r.status}">
+            <div>
+              <div style="font-weight:700;font-size:.92rem">${esc(r.teacherName)} <span style="color:var(--text-muted);font-weight:500">(@${esc(r.teacherUsername)})</span></div>
+              <div style="font-size:.76rem;color:var(--text-muted);margin-top:3px">
+                Kod: <b>${esc(r.refCode)}</b> · Summa: <b>${formatSum(r.amount)}</b> · Izoh: <b style="color:#fde68a">${esc(r.proof)}</b> · ${dt}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${stBadge}
+              ${r.status === 'pending' ? `
+                <button type="button" class="btn-mark-paid" onclick="approveSubRequest('${r.id}')">
+                  <i class="fas fa-crown"></i> Tasdiqlash &amp; Mega Pro
+                </button>
+                <button type="button" class="btn-mark-unpaid" onclick="rejectSubRequest('${r.id}')">
+                  <i class="fas fa-times"></i> Rad etish
+                </button>
+              ` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  // Render All Teachers subscription toggles
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const tWrap = document.getElementById('adm-teachers-subs-list');
+  if (tWrap) {
+    if (!teachers.length) {
+      tWrap.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:.85rem">O'qituvchilar yo'q</div>`;
+    } else {
+      tWrap.innerHTML = teachers.map(t => {
+        const isPro = getTeacherPlan(t) === 'mega_pro';
+        return `
+          <div class="adm-req-row ${isPro ? 'approved' : ''}">
+            <div>
+              <div style="font-weight:700;font-size:.92rem">
+                ${esc(t.name)} <span style="color:var(--text-muted);font-weight:500">(@${esc(t.username)})</span>
+              </div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:2px">${getSubjectText(t, true)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="pay-status-badge ${isPro ? 'paid' : ''}" style="${!isPro ? 'background:rgba(148,163,184,.12);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)' : ''}">
+                ${isPro ? `👑 MEGA PRO · ${getMegaProRemainingText(t)}` : '⚡ Tekin CashierCRM'}
+              </span>
+              <button type="button" class="${isPro ? 'btn-mark-unpaid' : 'btn-mark-paid'}" onclick="toggleTeacherMegaPro('${t.id}')">
+                <i class="fas fa-${isPro ? 'arrow-down' : 'crown'}"></i> ${isPro ? 'Tekin ga tushirish' : 'Mega Pro Berish'}
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+  updateAdminSubReqBadge();
+}
+
+function saveAdminPaymentConfig() {
+  const cardNumber  = (document.getElementById('adm-qr-card')?.value || '').trim();
+  const cardHolder  = (document.getElementById('adm-qr-holder')?.value || '').trim();
+  const phoneNumber = (document.getElementById('adm-pay-phone')?.value || '').trim();
+  const price       = parseInt(document.getElementById('adm-qr-price')?.value || '25000', 10) || 25000;
+
+  if (!cardNumber || cardNumber.replace(/\s+/g, '').length < 12) {
+    toast("To'g'ri karta raqamini kiriting!", 'error');
+    return;
+  }
+  if (!phoneNumber || phoneNumber.length < 7) {
+    toast("Telefon raqamini kiriting!", 'error');
+    return;
+  }
+
+  DB.set(KEY_SUB_CONFIG, {
+    cardNumber,
+    cardHolder: cardHolder || 'CASHIER CRM ADMIN',
+    phoneNumber,
+    price: Math.max(1000, price)
+  });
+  toast("Karta raqami, telefon va narx saqlandi!", 'plus');
+}
+
+function saveAdminCredentials() {
+  const login = (document.getElementById('adm-new-login')?.value || '').trim().toLowerCase();
+  const p1    = (document.getElementById('adm-new-pass')?.value || '').trim();
+  const p2    = (document.getElementById('adm-new-pass2')?.value || '').trim();
+
+  if (!login || login.length < 3) {
+    toast("Admin login kamida 3 belgi bo'lishi kerak", 'error');
+    return;
+  }
+  if (!p1 || p1.length < 4) {
+    toast("Yangi parol kamida 4 belgi bo'lishi kerak", 'error');
+    return;
+  }
+  if (p1 !== p2) {
+    toast("Parollar bir xil emas!", 'error');
+    return;
+  }
+
+  DB.set(KEY_ADMIN_AUTH, { login, password: p1 });
+  document.getElementById('adm-new-pass').value = '';
+  document.getElementById('adm-new-pass2').value = '';
+  toast(`Admin login (@${login}) va parol yangilandi!`, 'plus');
+}
+
+function toggleTeacherMegaPro(teacherId) {
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const idx = teachers.findIndex(t => t.id === teacherId);
+  if (idx === -1) return;
+  const wasPro = getTeacherPlan(teachers[idx]) === 'mega_pro';
+  if (wasPro) {
+    teachers[idx].subscription = 'free';
+    teachers[idx].megaProGrantedAt = null;
+    teachers[idx].megaProExpiresAt = null;
+  } else {
+    const now = Date.now();
+    teachers[idx].subscription = 'mega_pro';
+    teachers[idx].megaProGrantedAt = now;
+    teachers[idx].megaProExpiresAt = now + MEGA_PRO_DURATION_MS;
+  }
+  DB.set(KEY_TEACHERS, teachers);
+  toast(
+    wasPro ? `${teachers[idx].name} Tekin rejaga o'tkazildi` : `${teachers[idx].name} ga 👑 MEGA PRO (31 kun) berildi!`,
+    wasPro ? 'minus' : 'plus'
+  );
+  renderAdminSubsPanel();
+  if (selectedAdminTeacherId === teacherId) renderAdminTeacherDetail(teacherId);
+}
+
+function approveSubRequest(reqId) {
+  const reqs = DB.get(KEY_SUB_REQUESTS, []);
+  const req = reqs.find(r => r.id === reqId);
+  if (!req) return;
+
+  const now = Date.now();
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const tIdx = teachers.findIndex(t => t.id === req.teacherId);
+  if (tIdx !== -1) {
+    teachers[tIdx].subscription = 'mega_pro';
+    teachers[tIdx].megaProGrantedAt = now;
+    teachers[tIdx].megaProExpiresAt = now + MEGA_PRO_DURATION_MS;
+    DB.set(KEY_TEACHERS, teachers);
+  }
+  req.status = 'approved';
+  req.approvedAt = new Date(now).toISOString();
+  req.expiresAt = new Date(now + MEGA_PRO_DURATION_MS).toISOString();
+  DB.set(KEY_SUB_REQUESTS, reqs);
+
+  toast(`${req.teacherName} ga 👑 MEGA PRO 31 kunga faollashtirildi!`, 'plus');
+  renderAdminSubsPanel();
+}
+
+function rejectSubRequest(reqId) {
+  const reqs = DB.get(KEY_SUB_REQUESTS, []);
+  const req = reqs.find(r => r.id === reqId);
+  if (!req) return;
+  req.status = 'rejected';
+  DB.set(KEY_SUB_REQUESTS, reqs);
+  toast(`So'rov rad etildi`, 'minus');
+  renderAdminSubsPanel();
 }
 
 </script>

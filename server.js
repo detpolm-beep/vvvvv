@@ -203,6 +203,188 @@ app.get('/api/transactions/:student_id', async (req, res) => {
   }
 });
 
+// ===== FREE AI TEST GENERATOR ENDPOINT =====
+function normalizeAiQuestions(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const valid = [];
+  for (const item of rawList) {
+    if (!item || typeof item.q !== 'string' || !Array.isArray(item.options) || item.options.length < 4) continue;
+    const opts = item.options.slice(0, 4).map(o => String(o || '').trim());
+    if (opts.some(o => !o)) continue;
+    let ans = parseInt(item.answer, 10);
+    if (isNaN(ans) || ans < 0 || ans > 3) ans = 0;
+
+    // Shuffle options so correct answer position varies
+    const indexed = opts.map((text, idx) => ({ text, ok: idx === ans }));
+    for (let i = indexed.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+    }
+    valid.push({
+      q: item.q.trim(),
+      options: indexed.map(x => x.text),
+      answer: indexed.findIndex(x => x.ok),
+      explain: item.explain ? String(item.explain).trim() : ''
+    });
+  }
+  return valid;
+}
+
+function parseQuestionsJson(text) {
+  if (!text) return [];
+  const cleaned = String(text).replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+  try {
+    const parsed = JSON.parse(cleaned);
+    if (Array.isArray(parsed)) return normalizeAiQuestions(parsed);
+    if (parsed && Array.isArray(parsed.questions)) return normalizeAiQuestions(parsed.questions);
+  } catch {}
+  const match = cleaned.match(/\{[\s\S]*"questions"[\s\S]*\}/) || cleaned.match(/\[[\s\S]*\]/);
+  if (match) {
+    try {
+      const parsed = JSON.parse(match[0]);
+      if (Array.isArray(parsed)) return normalizeAiQuestions(parsed);
+      if (parsed && Array.isArray(parsed.questions)) return normalizeAiQuestions(parsed.questions);
+    } catch {}
+  }
+  return [];
+}
+
+async function callFreePollinations(prompt, systemPrompt) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 22000);
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (process.env.POLLINATIONS_API_KEY) {
+      headers['Authorization'] = `Bearer ${process.env.POLLINATIONS_API_KEY}`;
+    }
+    const res = await fetch('https://text.pollinations.ai/', {
+      method: 'POST',
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: prompt }
+        ],
+        model: 'openai',
+        jsonMode: true
+      })
+    });
+    if (!res.ok) return { ok: false, status: res.status };
+    const text = await res.text();
+    const questions = parseQuestionsJson(text);
+    return { ok: questions.length > 0, questions, source: 'pollinations_ai' };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGeminiIfConfigured(prompt, systemPrompt) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return { ok: false };
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${prompt}` }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      })
+    });
+    if (!res.ok) return { ok: false };
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const questions = parseQuestionsJson(text);
+    return { ok: questions.length > 0, questions, source: 'gemini_ai' };
+  } catch {
+    return { ok: false };
+  }
+}
+
+async function fetchWikiTopicFacts(topic, lang = 'uz') {
+  try {
+    const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(topic)}&format=json&srlimit=2`;
+    const sRes = await fetch(searchUrl, { headers: { 'User-Agent': 'CashierCRM/1.0' } });
+    if (!sRes.ok) return null;
+    const sData = await sRes.json();
+    const hit = sData?.query?.search?.[0];
+    if (!hit) return null;
+    const sumUrl = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`;
+    const sumRes = await fetch(sumUrl, { headers: { 'User-Agent': 'CashierCRM/1.0' } });
+    if (!sumRes.ok) return null;
+    const sumData = await sumRes.json();
+    if (!sumData?.extract) return null;
+    return { title: sumData.title || hit.title, extract: sumData.extract, lang };
+  } catch {
+    return null;
+  }
+}
+
+function buildQuestionsFromWiki(topic, subjectLabel, wiki, count) {
+  if (!wiki || !wiki.extract) return [];
+  const sentences = wiki.extract
+    .split(/(?<=[.!?])\s+/)
+    .map(s => s.trim())
+    .filter(s => s.length >= 25 && s.length <= 240);
+  if (!sentences.length) return [];
+
+  const questions = [];
+  for (let i = 0; i < Math.min(count, sentences.length); i++) {
+    const fact = sentences[i];
+    const wrongPool = [
+      `${topic} faqat badiiy to'qima bo'lib, ${subjectLabel} faniga aloqasi yo'q.`,
+      `${topic} tushunchasi amaliyotda umuman qo'llanilmaydi va tasdiqlanmagan.`,
+      `Bu atama faqat kompyuter o'yinlari uchun yaratilgan sun'iy nomdir.`
+    ];
+    questions.push(...normalizeAiQuestions([{
+      q: `"${wiki.title}" (${subjectLabel}) mavzusi bo'yicha qaysi ma'lumot to'g'ri?`,
+      options: [fact, ...wrongPool],
+      answer: 0,
+      explain: fact
+    }]));
+  }
+  return questions;
+}
+
+app.post('/api/ai/generate-test', async (req, res) => {
+  try {
+    const topic = String(req.body?.topic || '').trim();
+    const subject = String(req.body?.subject || 'ingliz_tili').trim();
+    const subjectLabel = String(req.body?.subjectLabel || subject).trim();
+    const difficulty = String(req.body?.difficulty || 'orta').trim();
+    const count = Math.min(15, Math.max(1, parseInt(req.body?.count, 10) || 5));
+
+    if (!topic) return res.status(400).json({ error: 'Mavzu kiritilmadi' });
+
+    const systemPrompt =
+      'You are an expert school/course teacher. Return ONLY a valid JSON object with shape {"questions":[{"q":"question text","options":["opt1","opt2","opt3","opt4"],"answer":0,"explain":"brief explanation"}]}. No markdown, no extra text. Every question MUST be strictly about the requested topic and subject.';
+    const userPrompt =
+      `Generate exactly ${count} multiple-choice test questions in Uzbek (or target language examples if the subject is Ingliz tili or Turk tili, with Uzbek instructions) strictly about the topic "${topic}" in the subject "${subjectLabel}" at "${difficulty}" difficulty. Every question must directly test knowledge of "${topic}". Include 4 realistic options and accurate "answer" index (0-3) and short "explain" in Uzbek.`;
+
+    // 1. Optional Gemini key
+    const gem = await callGeminiIfConfigured(userPrompt, systemPrompt);
+    if (gem.ok) return res.json({ success: true, questions: gem.questions.slice(0, count), source: gem.source });
+
+    // 2. Free no-key Pollinations AI
+    const pol = await callFreePollinations(userPrompt, systemPrompt);
+    if (pol.ok) return res.json({ success: true, questions: pol.questions.slice(0, count), source: pol.source });
+
+    // 3. Free Wikipedia topic knowledge extractor fallback
+    const wikiUz = await fetchWikiTopicFacts(topic, 'uz');
+    const wiki = wikiUz || await fetchWikiTopicFacts(topic, 'en');
+    const wikiQs = buildQuestionsFromWiki(topic, subjectLabel, wiki, count);
+    if (wikiQs.length > 0) {
+      return res.json({ success: true, questions: wikiQs, source: 'wiki_ai', wikiTitle: wiki.title });
+    }
+
+    return res.json({ success: false, questions: [], source: 'none' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Main route
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'cashier.html'));
