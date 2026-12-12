@@ -447,6 +447,48 @@ function startTelegramBot() {
           if (!msg || !msg.text || !msg.chat) continue;
           const chatId = msg.chat.id;
           const text = msg.text.trim();
+          const menuKeyboard = {
+            keyboard: [
+              [{ text: "📊 Ballni ko'rish" }, { text: "📅 Davomat" }],
+              [{ text: "📝 Imtihon natijalari" }, { text: "💳 To'lov holati" }]
+            ],
+            resize_keyboard: true
+          };
+
+          if (["📊 Ballni ko'rish", "📅 Davomat", "📝 Imtihon natijalari", "💳 To'lov holati"].includes(text)) {
+            const links = await getKvJson('csh_tg_links', {});
+            const linkedSid = Object.keys(links).find(sid => Array.isArray(links[sid]) && links[sid].includes(chatId));
+            if (!linkedSid) {
+              await tgApi('sendMessage', { chat_id: chatId, text: "❗ Avval o'quvchi ID sini yuborib ulaning." });
+              continue;
+            }
+            const students = await getKvJson('csh_students', []);
+            const st = students.find(s => s.id === linkedSid);
+            if (!st) {
+              await tgApi('sendMessage', { chat_id: chatId, text: "❌ O'quvchi topilmadi." });
+              continue;
+            }
+            if (text === "📊 Ballni ko'rish") {
+              const totalScore = Array.isArray(st.entries)
+                ? st.entries.reduce((sum, e) => sum + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0)
+                : (st.score || 0);
+              await tgApi('sendMessage', { chat_id: chatId, text: `👤 <b>${st.name}</b>\n⭐ Joriy ball: <b>${totalScore}</b>`, parse_mode: 'HTML', reply_markup: menuKeyboard });
+            } else if (text === "📅 Davomat") {
+              const att = (await getKvJson('csh_attendance', [])).filter(r => r.studentId === st.id);
+              const pres = att.filter(r => r.status === 'keldi').length;
+              const pct = att.length ? Math.round((pres / att.length) * 100) : 100;
+              const last5 = att.slice(-5).reverse().map(r => `• ${r.date}: ${r.status === 'keldi' ? '✅ Keldi' : (r.status === 'kechikdi' ? '⏰ Kechikdi (-3)' : '❌ Kelmadi (-10)')}`).join('\n');
+              await tgApi('sendMessage', { chat_id: chatId, text: `📅 <b>Davomat (${pct}%)</b>\n${last5 || 'Hali qaydlar yo\'q'}`, parse_mode: 'HTML', reply_markup: menuKeyboard });
+            } else if (text === "📝 Imtihon natijalari") {
+              const ex = (await getKvJson('csh_exam_results', [])).filter(r => r.studentId === st.id);
+              const list = ex.slice(-5).reverse().map(r => `• ${r.examTitle}: <b>${r.score} ball</b>`).join('\n');
+              await tgApi('sendMessage', { chat_id: chatId, text: `📝 <b>Imtihon natijalari</b>\n${list || 'Hali natijalar yo\'q'}`, parse_mode: 'HTML', reply_markup: menuKeyboard });
+            } else if (text === "💳 To'lov holati") {
+              await tgApi('sendMessage', { chat_id: chatId, text: `💳 <b>To'lov holati</b>\n👤 ${st.name}: ${st.paid ? '✅ To\'langan' : '❗ To\'lanmagan'}`, parse_mode: 'HTML', reply_markup: menuKeyboard });
+            }
+            continue;
+          }
+
           const code = text.startsWith('/start') ? text.replace('/start', '').trim() : text;
           if (!code) {
             await tgApi('sendMessage', {
@@ -477,8 +519,9 @@ function startTelegramBot() {
             : (st.score || 0);
           await tgApi('sendMessage', {
             chat_id: chatId,
-            text: `✅ <b>${st.name}</b> muvaffaqiyatli ulandi!\n⭐ Joriy ball: <b>${totalScore}</b>\n\nEndi davomat (kelmadi/kechikdi), ball o'zgarishi va imtihon natijalari shu yerga avtomatik kelib turadi.`,
-            parse_mode: 'HTML'
+            text: `✅ <b>${st.name}</b> muvaffaqiyatli ulandi!\n⭐ Joriy ball: <b>${totalScore}</b>\n\nQuyidagi tugmalar orqali istalgan payt ma'lumot olishingiz mumkin:`,
+            parse_mode: 'HTML',
+            reply_markup: menuKeyboard
           });
         }
       }
