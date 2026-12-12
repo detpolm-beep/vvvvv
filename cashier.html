@@ -13159,6 +13159,25 @@ function notifyParentTelegram(studentId, message) {
 // ============================================================
 //  OTA-ONA NAZORATI (PARENT VIEW)
 // ============================================================
+function generateStudentParentId() {
+  const codeLower = String(typeof currentStudentCode !== 'undefined' ? currentStudentCode : '').trim().toLowerCase();
+  const students = DB.get(KEY_STUDENTS, []);
+  const st = students.find(s =>
+    (s.login && s.login.toLowerCase() === codeLower) ||
+    (s.code && String(s.code).toLowerCase() === codeLower) ||
+    (s.id && String(s.id).toLowerCase() === codeLower)
+  );
+  if (!st) {
+    toast('O\'quvchi topilmadi!', 'minus');
+    return;
+  }
+  const newId = 'CSH-' + Math.floor(100000 + Math.random() * 900000);
+  st.id = newId;
+  DB.set(KEY_STUDENTS, students);
+  toast('Yangi ID yaratildi: ' + newId, 'plus');
+  renderStudentProfileTab();
+}
+
 function renderStudentProfileTab() {
   const container = document.getElementById('s-profile-container');
   if (!container) return;
@@ -13185,6 +13204,9 @@ function renderStudentProfileTab() {
           <code id="s-profile-id-val" style="background:rgba(0,0,0,.35);padding:6px 12px;border-radius:8px;color:#fde68a;font-size:1rem;font-weight:700">${escapeHtml(studentId)}</code>
           <button class="btn-auth" style="width:auto;padding:6px 14px;font-size:.82rem" onclick="navigator.clipboard.writeText('${escapeHtml(studentId)}');toast('ID nusxalandi!','plus')">
             <i class="fas fa-copy"></i> Nusxalash
+          </button>
+          <button class="btn-auth" style="width:auto;padding:6px 14px;font-size:.82rem;background:rgba(56,189,248,.2);border:1px solid rgba(56,189,248,.4)" onclick="generateStudentParentId()">
+            <i class="fas fa-sync-alt"></i> ID Generate
           </button>
         </div>
         <div style="font-size:.82rem;color:var(--muted);margin-bottom:12px">
