@@ -385,6 +385,107 @@ app.post('/api/ai/generate-test', async (req, res) => {
   }
 });
 
+// ============================================================
+//  TELEGRAM OTA-ONA BOTI (POLLING & NOTIFICATIONS)
+// ============================================================
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '9072966247:AAEwpuJD23bVL84uScuPerodw_V1gTEAfkA';
+
+async function tgApi(method, body) {
+  if (!TELEGRAM_BOT_TOKEN) return null;
+  try {
+    const resp = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    });
+    return await resp.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+async function getKvJson(key, fallback) {
+  try {
+    const r = await pool.query('SELECT value FROM kv_store WHERE key = $1', [key]);
+    if (r.rows.length > 0 && r.rows[0].value) {
+      return typeof r.rows[0].value === 'string' ? JSON.parse(r.rows[0].value) : r.rows[0].value;
+    }
+  } catch (e) {}
+  return fallback;
+}
+
+async function setKvJson(key, val) {
+  try {
+    await pool.query(
+      'INSERT INTO kv_store (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2',
+      [key, JSON.stringify(val)]
+    );
+  } catch (e) {}
+}
+
+app.post('/api/tg/notify', async (req, res) => {
+  const { studentId, message } = req.body || {};
+  if (!studentId || !message) return res.json({ ok: false });
+  const links = await getKvJson('csh_tg_links', {});
+  const chatIds = Array.isArray(links[studentId]) ? links[studentId] : [];
+  for (const chatId of chatIds) {
+    await tgApi('sendMessage', { chat_id: chatId, text: message, parse_mode: 'HTML' });
+  }
+  res.json({ ok: true, sent: chatIds.length });
+});
+
+function startTelegramBot() {
+  if (!TELEGRAM_BOT_TOKEN) return;
+  let offset = 0;
+  const poll = async () => {
+    try {
+      const data = await tgApi('getUpdates', { offset, timeout: 25 });
+      if (data && data.ok && Array.isArray(data.result)) {
+        for (const upd of data.result) {
+          offset = upd.update_id + 1;
+          const msg = upd.message;
+          if (!msg || !msg.text || !msg.chat) continue;
+          const chatId = msg.chat.id;
+          const text = msg.text.trim();
+          const code = text.startsWith('/start') ? text.replace('/start', '').trim() : text;
+          if (!code) {
+            await tgApi('sendMessage', {
+              chat_id: chatId,
+              text: "👋 Assalomu alaykum! O'quvchi ID sini kiriting:",
+              parse_mode: 'HTML'
+            });
+            continue;
+          }
+          const students = await getKvJson('csh_students', []);
+          const st = students.find(s =>
+            (s.id && String(s.id).toLowerCase() === code.toLowerCase()) ||
+            (s.login && s.login.toLowerCase() === code.toLowerCase()) ||
+            (s.code && String(s.code).toLowerCase() === code.toLowerCase())
+          );
+          if (!st) {
+            await tgApi('sendMessage', { chat_id: chatId, text: "❌ Bunday kodli o'quvchi topilmadi. Qaytadan tekshirib yuboring." });
+            continue;
+          }
+          const links = await getKvJson('csh_tg_links', {});
+          if (!Array.isArray(links[st.id])) links[st.id] = [];
+          if (!links[st.id].includes(chatId)) {
+            links[st.id].push(chatId);
+            await setKvJson('csh_tg_links', links);
+          }
+          await tgApi('sendMessage', {
+            chat_id: chatId,
+            text: `✅ <b>${st.name}</b> muvaffaqiyatli ulandi!\n⭐ Joriy ball: <b>${st.score || 0}</b>\n\nEndi davomat (kelmadi/kechikdi) va imtihon natijalari shu yerga avtomatik kelib turadi.`,
+            parse_mode: 'HTML'
+          });
+        }
+      }
+    } catch (e) {}
+    setTimeout(poll, 1500);
+  };
+  poll();
+  console.log('🤖 Telegram Ota-ona boti ishga tushdi!');
+}
+
 // Main route
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'cashier.html'));
@@ -397,4 +498,5 @@ app.get('*', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
+  startTelegramBot();
 });
