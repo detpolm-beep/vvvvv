@@ -484,7 +484,12 @@ function startTelegramBot() {
               const list = ex.slice(-5).reverse().map(r => `• ${r.examTitle}: <b>${r.score} ball</b>`).join('\n');
               await tgApi('sendMessage', { chat_id: chatId, text: `📝 <b>Imtihon natijalari</b>\n${list || 'Hali natijalar yo\'q'}`, parse_mode: 'HTML', reply_markup: menuKeyboard });
             } else if (text === "💳 To'lov holati") {
-              await tgApi('sendMessage', { chat_id: chatId, text: `💳 <b>To'lov holati</b>\n👤 ${st.name}: ${st.paid ? '✅ To\'langan' : '❗ To\'lanmagan'}`, parse_mode: 'HTML', reply_markup: menuKeyboard });
+              const payments = await getKvJson('csh_payments', {});
+              const d = new Date();
+              const mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+              const rec = payments[`${st.id}_${mk}`] || payments[`${st.id}__${mk}`] || (payments[st.id] && payments[st.id][mk]) || null;
+              const isPaid = Boolean((rec && rec.paid) || st.paid);
+              await tgApi('sendMessage', { chat_id: chatId, text: `💳 <b>To'lov holati (${mk})</b>\n👤 ${st.name}: ${isPaid ? "✅ To'langan" : "❗ To'lanmagan"}`, parse_mode: 'HTML', reply_markup: menuKeyboard });
             }
             continue;
           }
