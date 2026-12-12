@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="apple-mobile-web-app-title" content="CASHIER"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     (function () {
       var pref = null;
@@ -231,12 +233,31 @@ img {
   border-bottom:2px solid transparent; transition:.2s;
   display:flex; align-items:center; gap:8px;
 }
+.tnav-btn { white-space:nowrap; flex-shrink:0; }
 .tnav-btn:hover { color:var(--text); }
 .tnav-btn.active { color:var(--green-light); border-bottom-color:var(--green-light); }
 
 /* ===== TEACHER MAIN WRAP ===== */
 .teacher-main-wrap {
   max-width:1200px; margin:0 auto; padding:28px 32px;
+}
+@media (min-width: 900px) {
+  .teacher-nav {
+    position:fixed !important; top:64px !important; left:0 !important; bottom:0 !important; width:220px !important;
+    flex-direction:column !important; align-items:stretch !important; justify-content:flex-start !important;
+    padding:16px 12px !important; gap:4px !important; border-bottom:none !important; border-right:1px solid var(--border) !important;
+    overflow-y:auto !important; z-index:40 !important; background:var(--bg-card) !important;
+  }
+  .teacher-nav .tnav-btn {
+    justify-content:flex-start !important; width:100% !important; padding:10px 14px !important;
+    border-bottom:none !important; border-left:3px solid transparent !important; border-radius:10px !important;
+  }
+  .teacher-nav .tnav-btn.active {
+    background:rgba(18,185,122,.12) !important; border-left-color:var(--green-light) !important;
+  }
+  .teacher-main-wrap {
+    margin-left:232px !important; max-width:calc(100% - 248px) !important; padding:24px 28px !important;
+  }
 }
 
 /* Stats */
@@ -4480,6 +4501,47 @@ body.mobile-mode .ai-q-opts-grid, body.mobile-mode .s-quiz-options { grid-templa
 .adm-req-row.approved { border-color:rgba(34,197,94,.35); }
 body.mobile-mode .sub-plans-grid, body.mobile-mode .adm-subs-grid { grid-template-columns:1fr; }
 body.mobile-mode .sub-qr-panel { justify-content:center; }
+@media (min-width: 900px) {
+  #teacher-screen .teacher-topnav {
+    position:fixed !important; top:64px !important; left:0 !important; bottom:0 !important; width:220px !important;
+    flex-direction:column !important; align-items:stretch !important; justify-content:flex-start !important;
+    padding:16px 12px !important; gap:4px !important; border-bottom:none !important; border-right:1px solid var(--border) !important;
+    overflow-y:auto !important; z-index:40 !important; background:var(--bg-card) !important;
+  }
+  #teacher-screen .teacher-topnav .tnav-btn {
+    justify-content:flex-start !important; width:100% !important; padding:10px 14px !important;
+    border-bottom:none !important; border-left:3px solid transparent !important; border-radius:10px !important;
+  }
+  #teacher-screen .teacher-topnav .tnav-btn.active {
+    background:rgba(18,185,122,.12) !important; border-left-color:var(--green-light) !important;
+  }
+  #teacher-screen .teacher-main-wrap {
+    margin-left:232px !important; max-width:calc(100% - 248px) !important; padding:24px 28px !important;
+  }
+}
+.student-tabs { overflow-x:auto !important; flex-wrap:nowrap !important; }
+.s-tab { white-space:nowrap !important; flex-shrink:0 !important; }
+@media (min-width: 900px) {
+  .student-tabs-wrap {
+    position:fixed !important; top:64px !important; left:0 !important; bottom:0 !important; width:220px !important;
+    padding:16px 12px !important; border-bottom:none !important; border-right:1px solid var(--border) !important;
+    overflow-y:auto !important; z-index:40 !important; background:var(--bg-card) !important; margin:0 !important;
+  }
+  .student-tabs {
+    flex-direction:column !important; align-items:stretch !important; justify-content:flex-start !important;
+    gap:4px !important; width:100% !important; overflow-x:visible !important;
+  }
+  .s-tab {
+    justify-content:flex-start !important; width:100% !important; padding:10px 14px !important;
+    border-bottom:none !important; border-left:3px solid transparent !important; border-radius:10px !important;
+  }
+  .s-tab.active {
+    background:rgba(18,185,122,.12) !important; border-left-color:var(--green-light) !important;
+  }
+  .student-layout {
+    margin-left:232px !important; max-width:calc(100% - 248px) !important; padding:24px 28px !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -4611,6 +4673,33 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
       </div>
 
       <div id="auth-error" class="auth-error"></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);text-align:center">
+        <button type="button" class="btn-auth" style="background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.35);color:#93c5fd" onclick="openParentViewModal()">
+          <i class="fas fa-user-shield"></i> Ota-ona nazorati (Kod orqali kirish)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PARENT VIEW MODAL ==================== -->
+<div id="parent-view-modal" class="modal-overlay" onclick="if(event.target===this){this.classList.remove('open');this.style.display='none';}">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <i class="fas fa-user-shield" style="color:#60a5fa;font-size:1.2rem"></i>
+        <h3 style="margin:0;font-size:1.05rem">Ota-ona Nazorati</h3>
+      </div>
+      <button class="modal-close" onclick="var m=document.getElementById('parent-view-modal');m.classList.remove('open');m.style.display='none';">&times;</button>
+    </div>
+    <div class="modal-body" style="padding:18px">
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <input type="text" id="parent-student-code" placeholder="O'quvchi logini yoki kodi..." style="flex:1"/>
+        <button class="btn-auth" style="width:auto;padding:10px 18px" onclick="lookupParentStudent()">
+          <i class="fas fa-search"></i> Ko'rish
+        </button>
+      </div>
+      <div id="parent-student-result"></div>
     </div>
   </div>
 </div>
@@ -4672,6 +4761,18 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
     <button class="tnav-btn" id="tnav-tests" onclick="switchTeacherTab('tests')">
       <i class="fas fa-robot"></i> AI Testlar
       <span class="ai-nav-badge" id="t-tests-badge" style="display:none">0</span>
+    </button>
+    <button class="tnav-btn" id="tnav-exam" onclick="switchTeacherTab('exam')">
+      <i class="fas fa-file-signature"></i> IMTIHON
+    </button>
+    <button class="tnav-btn" id="tnav-pdf" onclick="switchTeacherTab('pdf')">
+      <i class="fas fa-file-pdf"></i> PDF Export
+    </button>
+    <button class="tnav-btn" id="tnav-attendance" onclick="switchTeacherTab('attendance')">
+      <i class="fas fa-calendar-check"></i> Davomat
+    </button>
+    <button class="tnav-btn" id="tnav-schedule" onclick="switchTeacherTab('schedule')">
+      <i class="fas fa-calendar-alt"></i> Dars jadvali
     </button>
   </div>
 
@@ -5100,6 +5201,188 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
             </select>
           </div>
           <div id="teacher-test-results-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== IMTIHON TAB ===== -->
+    <div id="tab-content-exam" style="display:none">
+      <div class="students-top-row">
+        <h2 class="page-title"><i class="fas fa-file-signature"></i> IMTIHON — AI PDF O'qish va E'lon Qilish</h2>
+        <div id="t-exam-limit-badge" class="adm-tag" style="font-size:.82rem;padding:6px 12px"></div>
+      </div>
+      <div class="lessons-two-col">
+        <div class="add-lesson-card">
+          <h3 class="section-title-sm"><i class="fas fa-robot" style="color:#818cf8"></i> Ustoz PDF'ni yuklang (AI o'qib e'lon qiladi)</h3>
+          <div class="form-group">
+            <label>Imtihon nomi</label>
+            <input type="text" id="exam-title-inp" placeholder="Masalan: 1-chorak yakuniy imtihon"/>
+          </div>
+          <div class="form-group">
+            <label>Qaysi guruh uchun?</label>
+            <select id="exam-group-sel" class="student-group-select" style="width:100%">
+              <option value="">Barcha guruhlar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Imtihon sanasi / vaqti</label>
+            <input type="text" id="exam-date-inp" placeholder="Masalan: 15-dekabr, 14:00"/>
+          </div>
+          <div class="form-group">
+            <label>PDF faylni tanlang</label>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px">
+              <input type="file" id="exam-pdf-file" accept=".pdf,application/pdf" style="display:none" onchange="handleExamPdfUpload(event)"/>
+              <label for="exam-pdf-file" class="btn-auth" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;width:auto;padding:10px 18px;margin:0">
+                <i class="fas fa-file-pdf"></i> PDF Fayl Tanlash
+              </label>
+              <span id="exam-pdf-filename" style="font-size:.82rem;color:var(--muted)">Fayl tanlanmagan</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>AI o'qigan matn / E'lon matni (tahrirlash mumkin)</label>
+            <textarea id="exam-ai-summary" rows="7" placeholder="PDF yuklanganda AI avtomatik o'qib, bu yerga imtihon e'loni va savollarni chiqaradi..."></textarea>
+          </div>
+          <button class="btn-auth" style="width:100%" onclick="publishExamAnnouncement()">
+            <i class="fas fa-bullhorn"></i> O'quvchilarga E'lon Qilish
+          </button>
+        </div>
+        <div class="lessons-list-card">
+          <h3 class="section-title-sm"><i class="fas fa-list-check" style="color:var(--green-light)"></i> E'lon qilingan imtihonlar</h3>
+          <div id="teacher-exams-list"></div>
+          <hr style="border-color:rgba(255,255,255,.08);margin:16px 0"/>
+          <h3 class="section-title-sm"><i class="fas fa-award" style="color:#fbbf24"></i> Imtihon Natijalari &amp; Sertifikat (👑 MEGA PRO)</h3>
+          <div class="form-group">
+            <label>Imtihonni tanlang</label>
+            <select id="exres-exam-sel" class="student-group-select" style="width:100%"></select>
+          </div>
+          <div class="form-group">
+            <label>O'quvchini tanlang</label>
+            <select id="exres-student-sel" class="student-group-select" style="width:100%"></select>
+          </div>
+          <div class="form-group">
+            <label>Ball (0 - 100)</label>
+            <input type="number" id="exres-score-inp" min="0" max="100" placeholder="Masalan: 95"/>
+          </div>
+          <button class="btn-auth" style="width:100%;margin-bottom:12px" onclick="saveExamResultAndCert()">
+            <i class="fas fa-certificate"></i> Natijani Saqlash &amp; Sertifikat
+          </button>
+          <div id="teacher-exam-results-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DARS JADVALI TAB ===== -->
+    <div id="tab-content-schedule" style="display:none">
+      <div class="students-top-row">
+        <h2 class="page-title"><i class="fas fa-calendar-alt"></i> Dars Jadvali</h2>
+      </div>
+      <div class="lessons-two-col">
+        <div class="add-lesson-card">
+          <h3 class="section-title-sm"><i class="fas fa-plus-circle" style="color:var(--green-light)"></i> Jadvalga dars qo'shish</h3>
+          <div class="form-group">
+            <label>Guruh</label>
+            <select id="sch-group-sel" class="student-group-select" style="width:100%"></select>
+          </div>
+          <div class="form-group">
+            <label>Hafta kunlari</label>
+            <input type="text" id="sch-days-inp" placeholder="Masalan: Dushanba, Chorshanba, Juma"/>
+          </div>
+          <div class="form-group">
+            <label>Vaqt</label>
+            <input type="text" id="sch-time-inp" placeholder="Masalan: 14:00 - 15:30"/>
+          </div>
+          <div class="form-group">
+            <label>Xona / Izoh (ixtiyoriy)</label>
+            <input type="text" id="sch-room-inp" placeholder="Masalan: 204-xona"/>
+          </div>
+          <button class="btn-auth" style="width:100%" onclick="saveScheduleItem()">
+            <i class="fas fa-save"></i> Jadvalga Qo'shish
+          </button>
+        </div>
+        <div class="lessons-list-card">
+          <h3 class="section-title-sm"><i class="fas fa-clock" style="color:#60a5fa"></i> Haftalik dars jadvali</h3>
+          <div id="teacher-schedule-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DAVOMAT TAB ===== -->
+    <div id="tab-content-attendance" style="display:none">
+      <div class="students-top-row">
+        <h2 class="page-title"><i class="fas fa-calendar-check"></i> Davomat (Yo'qlama)</h2>
+        <div style="font-size:.82rem;color:var(--muted)">
+          Kelmadi: <b style="color:#f87171">-10 ball</b> · Kechikdi: <b style="color:#fbbf24">-3 ball</b>
+        </div>
+      </div>
+      <div class="lessons-two-col">
+        <div class="add-lesson-card">
+          <h3 class="section-title-sm"><i class="fas fa-clipboard-check" style="color:var(--green-light)"></i> Bugungi yo'qlama</h3>
+          <div class="form-group">
+            <label>Guruhni tanlang</label>
+            <select id="att-group-sel" class="student-group-select" style="width:100%" onchange="renderAttendanceStudentsList()">
+              <option value="">— Guruh tanlang —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sana</label>
+            <input type="date" id="att-date-inp"/>
+          </div>
+          <div id="att-students-list" style="margin-bottom:14px"></div>
+          <button class="btn-auth" style="width:100%" onclick="saveAttendanceRecords()">
+            <i class="fas fa-save"></i> Davomatni Saqlash (Avto Ball)
+          </button>
+        </div>
+        <div class="lessons-list-card">
+          <h3 class="section-title-sm"><i class="fas fa-history" style="color:#60a5fa"></i> Oxirgi davomatlar</h3>
+          <div id="teacher-att-history"></div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-content-pdf" style="display:none">
+      <div class="students-top-row">
+        <h2 class="page-title"><i class="fas fa-file-pdf"></i> PDF Export — Mavzuni O'quvchilarga Tashlash</h2>
+        <div id="t-pdf-limit-badge" class="adm-tag" style="font-size:.82rem;padding:6px 12px"></div>
+      </div>
+      <div class="lessons-two-col">
+        <div class="add-lesson-card">
+          <h3 class="section-title-sm"><i class="fas fa-file-export" style="color:var(--green-light)"></i> Mavzu PDF yaratish va yuborish</h3>
+          <div class="form-group">
+            <label>Tayyor PDF qo'llanma yuklash (ixtiyoriy)</label>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px">
+              <input type="file" id="pdf-upload-file" accept=".pdf,application/pdf" style="display:none" onchange="handleTopicPdfFileSelect(event)"/>
+              <label for="pdf-upload-file" class="btn-auth" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;width:auto;padding:9px 16px;margin:0;font-size:.84rem">
+                <i class="fas fa-upload"></i> PDF Qo'llanma Tanlash
+              </label>
+              <span id="pdf-upload-filename" style="font-size:.82rem;color:var(--muted)">Fayl tanlanmagan (yoki pastda matn yozing)</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Tayyor darsdan tanlash (ixtiyoriy)</label>
+            <select id="pdf-lesson-preset" class="student-group-select" style="width:100%" onchange="fillPdfFromLesson()">
+              <option value="">— Yangi mavzu yozish —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Mavzu nomi</label>
+            <input type="text" id="pdf-topic-title" placeholder="Masalan: 5-dars. Kvadrat tenglamalar"/>
+          </div>
+          <div class="form-group">
+            <label>Qaysi guruhga tashlansin?</label>
+            <select id="pdf-group-sel" class="student-group-select" style="width:100%">
+              <option value="">Barcha guruhlar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Mavzu matni / konspekt</label>
+            <textarea id="pdf-topic-content" rows="8" placeholder="Mavzu matnini kiriting..."></textarea>
+          </div>
+          <button class="btn-auth" style="width:100%" onclick="exportAndShareTopicPdf()">
+            <i class="fas fa-file-pdf"></i> PDF Yuklab Olish va O'quvchilarga Tashlash
+          </button>
+        </div>
+        <div class="lessons-list-card">
+          <h3 class="section-title-sm"><i class="fas fa-share-nodes" style="color:#60a5fa"></i> O'quvchilarga tashlangan PDF'lar</h3>
+          <div id="teacher-pdf-list"></div>
         </div>
       </div>
     </div>
@@ -5634,6 +5917,21 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
           <i class="fas fa-robot"></i> AI Testlar
           <span class="ai-nav-badge" id="s-tests-badge" style="display:none">0</span>
         </button>
+        <button class="s-tab" id="stab-exam" onclick="switchStudentTab('exam')">
+          <i class="fas fa-file-signature"></i> IMTIHON
+        </button>
+        <button class="s-tab" id="stab-pdf" onclick="switchStudentTab('pdf')">
+          <i class="fas fa-file-pdf"></i> PDF Materiallar
+        </button>
+        <button class="s-tab" id="stab-attendance" onclick="switchStudentTab('attendance')">
+          <i class="fas fa-calendar-check"></i> Davomatim
+        </button>
+        <button class="s-tab" id="stab-schedule" onclick="switchStudentTab('schedule')">
+          <i class="fas fa-calendar-alt"></i> Dars jadvali
+        </button>
+        <button class="s-tab" id="stab-profile" onclick="switchStudentTab('profile');if(typeof renderStudentProfileTab==='function')renderStudentProfileTab();">
+          <i class="fas fa-id-card"></i> Profil &amp; ID
+        </button>
       </div>
     </div>
 
@@ -5852,6 +6150,54 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
       </div>
     </div>
 
+    <!-- IMTIHON tab (STUDENT) -->
+    <div id="s-tab-exam" class="student-tab-content">
+      <div class="container">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <h3 class="section-title" style="margin:0"><i class="fas fa-file-signature" style="color:#f59e0b"></i> IMTIHON E'lonlari (AI o'qigan PDF)</h3>
+        </div>
+        <div id="s-exam-container"></div>
+      </div>
+    </div>
+
+    <!-- PROFIL & ID tab (STUDENT) -->
+    <div id="s-tab-profile" class="student-tab-content">
+      <div class="container">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <h3 class="section-title" style="margin:0"><i class="fas fa-id-card" style="color:#38bdf8"></i> Mening Profilim &amp; ID</h3>
+        </div>
+        <div id="s-profile-container"></div>
+      </div>
+    </div>
+
+    <!-- DARS JADVALI tab (STUDENT) -->
+    <div id="s-tab-schedule" class="student-tab-content">
+      <div class="container">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <h3 class="section-title" style="margin:0"><i class="fas fa-calendar-alt" style="color:#60a5fa"></i> Mening Dars Jadvalim</h3>
+        </div>
+        <div id="s-schedule-container"></div>
+      </div>
+    </div>
+
+    <!-- DAVOMAT tab (STUDENT) -->
+    <div id="s-tab-attendance" class="student-tab-content">
+      <div class="container">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <h3 class="section-title" style="margin:0"><i class="fas fa-calendar-check" style="color:var(--green-light)"></i> Mening Davomatim</h3>
+        </div>
+        <div id="s-attendance-container"></div>
+      </div>
+    </div>
+    <div id="s-tab-pdf" class="student-tab-content">
+      <div class="container">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <h3 class="section-title" style="margin:0"><i class="fas fa-file-pdf" style="color:var(--green-light)"></i> O'qituvchi tashlagan Mavzu PDF'lari</h3>
+        </div>
+        <div id="s-pdf-container"></div>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -6063,6 +6409,8 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
             <li><i class="fas fa-check"></i> Guruhlar: <b>5 tagacha</b></li>
             <li><i class="fas fa-check"></i> Har guruhda: <b>30 tagacha o'quvchi</b></li>
             <li><i class="fas fa-check"></i> AI test: <b>1 ta</b> (keyin <b>2 kun</b> kutish)</li>
+            <li><i class="fas fa-check"></i> PDF Export: kuniga <b>40 ta</b></li>
+            <li><i class="fas fa-check"></i> IMTIHON (AI PDF): kuniga <b>2 ta</b></li>
           </ul>
         </div>
         <div class="sub-plan-card pro" id="plan-card-pro">
@@ -6073,6 +6421,8 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
             <li><i class="fas fa-check"></i> Guruhlar: <b>20 tagacha</b></li>
             <li><i class="fas fa-check"></i> Har guruhda: <b>50 tagacha o'quvchi</b></li>
             <li><i class="fas fa-check"></i> AI test: <b>2 ta</b> (keyin <b>12 soat</b> kutish)</li>
+            <li><i class="fas fa-check"></i> PDF Export: kuniga <b>100 ta</b></li>
+            <li><i class="fas fa-check"></i> IMTIHON (AI PDF): kuniga <b>10 ta</b></li>
           </ul>
         </div>
       </div>
@@ -6716,12 +7066,16 @@ function renderTeacherDashboard() {
 }
 
 function switchTeacherTab(tab) {
-  ['students','guruhlar','reyting','coins','lessons','offers','payments','tests'].forEach(t => {
+  ['students','guruhlar','reyting','coins','lessons','offers','payments','tests','exam','pdf','attendance','schedule'].forEach(t => {
     const btn = document.getElementById(`tnav-${t}`);
     const el  = document.getElementById(`tab-content-${t}`);
     if (btn) btn.classList.toggle('active', t===tab);
     if (el)  el.style.display = t===tab ? 'block' : 'none';
   });
+  if (tab==='exam')       renderTeacherExamTab();
+  if (tab==='pdf')        renderTeacherPdfTab();
+  if (tab==='attendance') renderTeacherAttendanceTab();
+  if (tab==='schedule')   renderTeacherScheduleTab();
   if (tab==='lessons')  renderLessonsList();
   if (tab==='reyting')  renderFullReyting();
   if (tab==='coins')    renderTeacherCoinLeaderboard();
@@ -8164,12 +8518,17 @@ function renderStudentReyting(me, ranked) {
 }
 
 function switchStudentTab(tab) {
-  ['history','coins','give','lessons','offers','payment','tests'].forEach(t => {
+  ['history','coins','give','lessons','offers','payment','tests','exam','pdf','attendance','schedule','profile'].forEach(t => {
     const btn = document.getElementById(`stab-${t}`);
     const pnl = document.getElementById(`s-tab-${t}`);
     if (btn) btn.classList.toggle('active', t===tab);
     if (pnl) pnl.classList.toggle('active', t===tab);
   });
+  if (tab==='exam')       renderStudentExamTab();
+  if (tab==='pdf')        renderStudentPdfTab();
+  if (tab==='attendance') renderStudentAttendanceTab();
+  if (tab==='schedule')   renderStudentScheduleTab();
+  if (tab==='profile')    renderStudentProfileTab();
   if (tab==='coins')   renderStudentCoinsTab();
   if (tab==='give')    renderPeersGrid();
   if (tab==='lessons') renderStudentLessons();
@@ -9134,7 +9493,11 @@ function openAdminGroupScoreModal(groupId) {
   document.getElementById('adm-group-score-amount').value = '5';
 
   const modal = document.getElementById('adm-group-score-modal');
-  if (modal) modal.classList.add('open');
+  if (modal) {
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+    modal.style.zIndex = '9999';
+  }
 }
 
 function closeAdminGroupScoreModal() {
@@ -11691,7 +12054,9 @@ function getPlanLimits(plan) {
       maxStudentsPerGroup: 50,
       testQuota: 2,
       testCooldownHours: 12,
-      testCooldownMs: 12 * 3600 * 1000
+      testCooldownMs: 12 * 3600 * 1000,
+      pdfExportDailyLimit: 100,
+      examAiDailyLimit: 10
     };
   }
   return {
@@ -11700,7 +12065,9 @@ function getPlanLimits(plan) {
     maxStudentsPerGroup: 30,
     testQuota: 1,
     testCooldownHours: 48,
-    testCooldownMs: 48 * 3600 * 1000
+    testCooldownMs: 48 * 3600 * 1000,
+    pdfExportDailyLimit: 40,
+    examAiDailyLimit: 2
   };
 }
 
@@ -12099,6 +12466,808 @@ function rejectSubRequest(reqId) {
   renderAdminSubsPanel();
 }
 
+// ============================================================
+//  IMTIHON (AI PDF O'QISH) & PDF EXPORT (40 TEKIN / 100 MEGA PRO)
+// ============================================================
+const KEY_EXAMS = 'csh_exams';
+const KEY_TOPIC_PDFS = 'csh_topic_pdfs';
+
+function getTodayDateKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getTeacherDailyUsage(teacher, fieldName) {
+  if (!teacher) return 0;
+  const today = getTodayDateKey();
+  const log = Array.isArray(teacher[fieldName]) ? teacher[fieldName] : [];
+  return log.filter(item => item === today).length;
+}
+
+function recordTeacherDailyUsage(teacherId, fieldName) {
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const t = teachers.find(x => x.id === teacherId);
+  if (!t) return;
+  if (!Array.isArray(t[fieldName])) t[fieldName] = [];
+  t[fieldName].push(getTodayDateKey());
+  DB.set(KEY_TEACHERS, teachers);
+}
+
+function populateGroupSelectOptions(selectId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const groups = (typeof DB !== 'undefined' ? DB.get(KEY_GROUPS, []) : [])
+    .filter(g => typeof currentTeacherId === 'undefined' || !currentTeacherId || g.teacherId === currentTeacherId);
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">Barcha guruhlar</option>' +
+    groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+  if (prev) sel.value = prev;
+}
+
+function renderTeacherExamTab() {
+  populateGroupSelectOptions('exam-group-sel');
+  populateExamResultSelectors();
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const plan = getTeacherPlan(teacher);
+  const limits = getPlanLimits(plan);
+  const used = getTeacherDailyUsage(teacher, 'examAiDailyLog');
+  const rem = Math.max(0, limits.examAiDailyLimit - used);
+  const badge = document.getElementById('t-exam-limit-badge');
+  if (badge) {
+    badge.innerHTML = `${plan === 'mega_pro' ? '👑 MEGA PRO' : '⚡ Tekin'}: Bugun ${used}/${limits.examAiDailyLimit} (Qoldi: ${rem})`;
+  }
+  const exams = DB.get(KEY_EXAMS, []).filter(e => !currentTeacherId || e.teacherId === currentTeacherId);
+  const listEl = document.getElementById('teacher-exams-list');
+  if (!listEl) return;
+  if (!exams.length) {
+    listEl.innerHTML = '<p style="color:var(--muted);font-size:.88rem">Hali imtihon e\'lon qilinmagan.</p>';
+    return;
+  }
+  listEl.innerHTML = exams.slice().reverse().map(ex => `
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <strong style="color:#fde68a">${escapeHtml(ex.title)}</strong>
+        <button class="btn-danger" style="padding:4px 9px;font-size:.75rem" onclick="deleteExamAnnouncement('${ex.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+      <div style="font-size:.78rem;color:var(--muted);margin:4px 0 8px">
+        📅 ${escapeHtml(ex.dateText || 'Belgilanmagan')} · 👥 ${escapeHtml(ex.groupName || 'Barcha guruhlar')}
+      </div>
+      <div style="white-space:pre-wrap;font-size:.84rem;line-height:1.45">${escapeHtml(ex.summary)}</div>
+    </div>
+  `).join('');
+}
+
+async function handleExamPdfUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const fnEl = document.getElementById('exam-pdf-filename');
+  if (fnEl) fnEl.textContent = file.name;
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const limits = getPlanLimits(getTeacherPlan(teacher));
+  const used = getTeacherDailyUsage(teacher, 'examAiDailyLog');
+  if (used >= limits.examAiDailyLimit) {
+    toast(`⏳ Bugungi AI Imtihon limiti (${limits.examAiDailyLimit} ta) tugadi!`, 'minus');
+    return;
+  }
+  const summaryBox = document.getElementById('exam-ai-summary');
+  if (summaryBox) summaryBox.value = '⏳ AI PDF faylni o\'qimoqda...';
+  try {
+    if (typeof pdfjsLib === 'undefined') {
+      throw new Error('PDF.js yuklanmadi');
+    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let fullText = '';
+    const maxPages = Math.min(pdf.numPages, 15);
+    for (let i = 1; i <= maxPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const pageText = content.items.map(it => it.str).join(' ');
+      fullText += pageText + '\n';
+    }
+    const cleanText = fullText.replace(/\s+/g, ' ').trim();
+    const titleInp = document.getElementById('exam-title-inp');
+    if (titleInp && !titleInp.value.trim()) {
+      titleInp.value = file.name.replace(/\.pdf$/i, '');
+    }
+    const aiFormatted =
+      `📢 IMTIHON E'LONI (AI PDF Tahlili)\n` +
+      `📄 Fayl: ${file.name} (${pdf.numPages} sahifa)\n\n` +
+      `📝 Asosiy mazmuni va savollar:\n` +
+      (cleanText ? cleanText.slice(0, 1800) + (cleanText.length > 1800 ? '...' : '') : 'PDF ichidan matn topilmadi (skaner qilingan rasm bo\'lishi mumkin).');
+    if (summaryBox) summaryBox.value = aiFormatted;
+    toast('🤖 AI PDF faylni muvaffaqiyatli o\'qidi!', 'plus');
+  } catch (err) {
+    if (summaryBox) summaryBox.value = '';
+    toast('❌ PDF o\'qishda xatolik: ' + (err.message || 'Noma\'lum xato'), 'minus');
+  }
+}
+
+function publishExamAnnouncement() {
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const limits = getPlanLimits(getTeacherPlan(teacher));
+  const used = getTeacherDailyUsage(teacher, 'examAiDailyLog');
+  if (used >= limits.examAiDailyLimit) {
+    toast(`⏳ Bugungi AI Imtihon limiti (${limits.examAiDailyLimit} ta) tugadi!`, 'minus');
+    return;
+  }
+  const title = (document.getElementById('exam-title-inp')?.value || '').trim();
+  const groupId = document.getElementById('exam-group-sel')?.value || '';
+  const dateText = (document.getElementById('exam-date-inp')?.value || '').trim();
+  const summary = (document.getElementById('exam-ai-summary')?.value || '').trim();
+  if (!title || !summary) {
+    toast('Imtihon nomi va matnini kiriting!', 'minus');
+    return;
+  }
+  const group = DB.get(KEY_GROUPS, []).find(g => g.id === groupId);
+  const exams = DB.get(KEY_EXAMS, []);
+  exams.push({
+    id: 'ex_' + Date.now(),
+    teacherId: currentTeacherId || '',
+    teacherName: teacher ? teacher.name : 'O\'qituvchi',
+    title,
+    groupId,
+    groupName: group ? group.name : 'Barcha guruhlar',
+    dateText: dateText || 'Tez kunda',
+    summary,
+    createdAt: new Date().toISOString()
+  });
+  DB.set(KEY_EXAMS, exams);
+  recordTeacherDailyUsage(currentTeacherId, 'examAiDailyLog');
+  document.getElementById('exam-title-inp').value = '';
+  document.getElementById('exam-date-inp').value = '';
+  document.getElementById('exam-ai-summary').value = '';
+  const fileInp = document.getElementById('exam-pdf-file');
+  if (fileInp) fileInp.value = '';
+  toast('📢 Imtihon o\'quvchilarga e\'lon qilindi!', 'plus');
+  renderTeacherExamTab();
+}
+
+function deleteExamAnnouncement(id) {
+  const exams = DB.get(KEY_EXAMS, []).filter(e => e.id !== id);
+  DB.set(KEY_EXAMS, exams);
+  toast('Imtihon e\'loni o\'chirildi', 'minus');
+  renderTeacherExamTab();
+}
+
+function renderStudentExamTab() {
+  const container = document.getElementById('s-exam-container');
+  if (!container) return;
+  const st = DB.get(KEY_STUDENTS, []).find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+  const exams = DB.get(KEY_EXAMS, []).filter(e => !e.groupId || (st && e.groupId === st.groupId));
+  const myResults = st ? DB.get(KEY_EXAM_RESULTS, []).filter(r => r.studentId === st.id) : [];
+  let html = '';
+  if (myResults.length) {
+    html += `<div class="ai-panel-card" style="margin-bottom:16px">
+      <h4 style="margin:0 0 10px;color:#fbbf24"><i class="fas fa-award"></i> Mening Imtihon Natijalarim</h4>
+      ${myResults.slice().reverse().map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:6px">
+          <span><b>${escapeHtml(r.examTitle)}</b> — <b style="color:#fde68a">${r.score} ball</b></span>
+          ${r.hasCert ? `<button class="btn-auth" style="width:auto;padding:5px 12px;font-size:.78rem" onclick="downloadExamCertificatePdf('${r.id}')"><i class="fas fa-download"></i> Sertifikat (PDF)</button>` : ''}
+        </div>
+      `).join('')}
+    </div>`;
+  }
+  if (!exams.length && !myResults.length) {
+    container.innerHTML = '<div class="ai-panel-card"><p style="color:var(--muted);margin:0">Hozircha imtihon e\'lonlari yo\'q.</p></div>';
+    return;
+  }
+  container.innerHTML = html + exams.slice().reverse().map(ex => `
+    <div class="ai-panel-card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <h4 style="margin:0;color:#fde68a"><i class="fas fa-file-signature"></i> ${escapeHtml(ex.title)}</h4>
+        <span class="adm-tag">📅 ${escapeHtml(ex.dateText)}</span>
+      </div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px">
+        👨‍🏫 ${escapeHtml(ex.teacherName)} · 👥 ${escapeHtml(ex.groupName)}
+      </div>
+      <div style="white-space:pre-wrap;font-size:.88rem;line-height:1.5;background:rgba(255,255,255,.03);padding:12px;border-radius:10px">${escapeHtml(ex.summary)}</div>
+    </div>
+  `).join('');
+}
+
+function renderTeacherPdfTab() {
+  populateGroupSelectOptions('pdf-group-sel');
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const plan = getTeacherPlan(teacher);
+  const limits = getPlanLimits(plan);
+  const used = getTeacherDailyUsage(teacher, 'pdfExportDailyLog');
+  const rem = Math.max(0, limits.pdfExportDailyLimit - used);
+  const badge = document.getElementById('t-pdf-limit-badge');
+  if (badge) {
+    badge.innerHTML = `${plan === 'mega_pro' ? '👑 MEGA PRO' : '⚡ Tekin'}: Bugun ${used}/${limits.pdfExportDailyLimit} ta (Qoldi: ${rem})`;
+  }
+  const presetSel = document.getElementById('pdf-lesson-preset');
+  if (presetSel) {
+    const lessons = DB.get(KEY_LESSONS, []).filter(l => !currentTeacherId || l.teacherId === currentTeacherId);
+    presetSel.innerHTML = '<option value="">— Yangi mavzu yozish —</option>' +
+      lessons.map(l => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join('');
+  }
+  const pdfs = DB.get(KEY_TOPIC_PDFS, []).filter(p => !currentTeacherId || p.teacherId === currentTeacherId);
+  const listEl = document.getElementById('teacher-pdf-list');
+  if (!listEl) return;
+  if (!pdfs.length) {
+    listEl.innerHTML = '<p style="color:var(--muted);font-size:.88rem">Hali mavzu PDF tashlanmagan.</p>';
+    return;
+  }
+  listEl.innerHTML = pdfs.slice().reverse().map(p => `
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <strong style="color:var(--green-light)"><i class="fas fa-file-pdf"></i> ${escapeHtml(p.title)}</strong>
+        <div style="font-size:.76rem;color:var(--muted);margin-top:3px">👥 ${escapeHtml(p.groupName || 'Barcha guruhlar')} · ${new Date(p.createdAt).toLocaleDateString('uz-UZ')}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-secondary" style="padding:5px 10px;font-size:.76rem" onclick="downloadTopicPdfById('${p.id}')"><i class="fas fa-download"></i></button>
+        <button class="btn-danger" style="padding:5px 10px;font-size:.76rem" onclick="deleteTopicPdf('${p.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function fillPdfFromLesson() {
+  const id = document.getElementById('pdf-lesson-preset')?.value;
+  if (!id) return;
+  const lesson = DB.get(KEY_LESSONS, []).find(l => l.id === id);
+  if (!lesson) return;
+  document.getElementById('pdf-topic-title').value = lesson.title || '';
+  document.getElementById('pdf-topic-content').value = lesson.content || lesson.description || '';
+}
+
+function generatePdfFile(title, content) {
+  if (window.jspdf && window.jspdf.jsPDF) {
+    const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
+    doc.setFontSize(16);
+    doc.text(title, 40, 50, { maxWidth: 515 });
+    doc.setFontSize(11);
+    const lines = doc.splitTextToSize(content, 515);
+    doc.text(lines, 40, 85);
+    const safeName = title.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40) || 'mavzu';
+    doc.save(`${safeName}.pdf`);
+  } else {
+    const blob = new Blob([`${title}\n\n${content}`], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${title.slice(0, 30) || 'mavzu'}.txt`;
+    a.click();
+  }
+}
+
+let pendingUploadedTopicPdfData = null;
+
+function handleTopicPdfFileSelect(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const fnEl = document.getElementById('pdf-upload-filename');
+  if (fnEl) fnEl.textContent = file.name;
+  const titleInp = document.getElementById('pdf-topic-title');
+  if (titleInp && !titleInp.value.trim()) {
+    titleInp.value = file.name.replace(/\.pdf$/i, '');
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingUploadedTopicPdfData = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function exportAndShareTopicPdf() {
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const limits = getPlanLimits(getTeacherPlan(teacher));
+  const used = getTeacherDailyUsage(teacher, 'pdfExportDailyLog');
+  if (used >= limits.pdfExportDailyLimit) {
+    toast(`⏳ Bugungi PDF Export limiti (${limits.pdfExportDailyLimit} ta) tugadi!`, 'minus');
+    return;
+  }
+  const title = (document.getElementById('pdf-topic-title')?.value || '').trim();
+  const content = (document.getElementById('pdf-topic-content')?.value || '').trim();
+  const groupId = document.getElementById('pdf-group-sel')?.value || '';
+  if (!title || (!content && !pendingUploadedTopicPdfData)) {
+    toast('Mavzu nomi va matnini kiriting yoki PDF qo\'llanma tanlang!', 'minus');
+    return;
+  }
+  const group = DB.get(KEY_GROUPS, []).find(g => g.id === groupId);
+  if (!pendingUploadedTopicPdfData) {
+    generatePdfFile(title, content);
+  }
+  const pdfs = DB.get(KEY_TOPIC_PDFS, []);
+  pdfs.push({
+    id: 'pdf_' + Date.now(),
+    teacherId: currentTeacherId || '',
+    teacherName: teacher ? teacher.name : 'O\'qituvchi',
+    title,
+    content,
+    fileDataUrl: pendingUploadedTopicPdfData || null,
+    groupId,
+    groupName: group ? group.name : 'Barcha guruhlar',
+    createdAt: new Date().toISOString()
+  });
+  DB.set(KEY_TOPIC_PDFS, pdfs);
+  recordTeacherDailyUsage(currentTeacherId, 'pdfExportDailyLog');
+  pendingUploadedTopicPdfData = null;
+  document.getElementById('pdf-topic-title').value = '';
+  document.getElementById('pdf-topic-content').value = '';
+  const upInp = document.getElementById('pdf-upload-file');
+  if (upInp) upInp.value = '';
+  const fnEl = document.getElementById('pdf-upload-filename');
+  if (fnEl) fnEl.textContent = 'Fayl tanlanmagan (yoki pastda matn yozing)';
+  toast('📄 PDF qo\'llanma o\'quvchilarga tashlandi!', 'plus');
+  renderTeacherPdfTab();
+}
+
+function downloadTopicPdfById(id) {
+  const p = DB.get(KEY_TOPIC_PDFS, []).find(x => x.id === id);
+  if (!p) return;
+  if (p.fileDataUrl) {
+    const a = document.createElement('a');
+    a.href = p.fileDataUrl;
+    a.download = `${(p.title || 'qollanma').replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`;
+    a.click();
+    return;
+  }
+  generatePdfFile(p.title, p.content);
+}
+
+function deleteTopicPdf(id) {
+  const pdfs = DB.get(KEY_TOPIC_PDFS, []).filter(x => x.id !== id);
+  DB.set(KEY_TOPIC_PDFS, pdfs);
+  toast('PDF o\'chirildi', 'minus');
+  renderTeacherPdfTab();
+}
+
+function renderStudentPdfTab() {
+  const container = document.getElementById('s-pdf-container');
+  if (!container) return;
+  const st = DB.get(KEY_STUDENTS, []).find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+  const pdfs = DB.get(KEY_TOPIC_PDFS, []).filter(p => !p.groupId || (st && p.groupId === st.groupId));
+  if (!pdfs.length) {
+    container.innerHTML = '<div class="ai-panel-card"><p style="color:var(--muted);margin:0">Hozircha o\'qituvchi PDF tashlamagan.</p></div>';
+    return;
+  }
+  container.innerHTML = pdfs.slice().reverse().map(p => `
+    <div class="ai-panel-card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <h4 style="margin:0 0 4px;color:var(--green-light)"><i class="fas fa-file-pdf"></i> ${escapeHtml(p.title)}</h4>
+        <div style="font-size:.78rem;color:var(--muted)">👨‍🏫 ${escapeHtml(p.teacherName)} · 👥 ${escapeHtml(p.groupName)} · ${new Date(p.createdAt).toLocaleDateString('uz-UZ')}</div>
+      </div>
+      <button class="btn-auth" style="width:auto;padding:8px 16px" onclick="downloadTopicPdfById('${p.id}')"><i class="fas fa-download"></i> PDF Yuklab Olish</button>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//  DAVOMAT (YO'QLAMA) — KELMADI: -10 BALL, KECHIKDI: -3 BALL
+// ============================================================
+const KEY_ATTENDANCE = 'csh_attendance';
+
+function renderTeacherAttendanceTab() {
+  populateGroupSelectOptions('att-group-sel');
+  const dateInp = document.getElementById('att-date-inp');
+  if (dateInp && !dateInp.value) dateInp.value = getTodayDateKey();
+  renderAttendanceStudentsList();
+  renderTeacherAttendanceHistory();
+}
+
+function renderAttendanceStudentsList() {
+  const groupId = document.getElementById('att-group-sel')?.value || '';
+  const listEl = document.getElementById('att-students-list');
+  if (!listEl) return;
+  const students = DB.get(KEY_STUDENTS, []).filter(s => (!currentTeacherId || s.teacherId === currentTeacherId) && (!groupId || s.groupId === groupId));
+  if (!students.length) {
+    listEl.innerHTML = '<p style="color:var(--muted);font-size:.85rem">Guruhda o\'quvchilar topilmadi.</p>';
+    return;
+  }
+  listEl.innerHTML = students.map(s => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.03);border-radius:8px;margin-bottom:6px">
+      <span style="font-size:.88rem;font-weight:600">${escapeHtml(s.name)}</span>
+      <select class="att-status-sel student-group-select" data-sid="${s.id}" style="padding:4px 8px;font-size:.8rem">
+        <option value="keldi">✅ Keldi (0)</option>
+        <option value="kechikdi">⏰ Kechikdi (-3 ball)</option>
+        <option value="kelmadi">❌ Kelmadi (-10 ball)</option>
+      </select>
+    </div>
+  `).join('');
+}
+
+function saveAttendanceRecords() {
+  const date = document.getElementById('att-date-inp')?.value || getTodayDateKey();
+  const groupId = document.getElementById('att-group-sel')?.value || '';
+  const sels = document.querySelectorAll('.att-status-sel');
+  if (!sels.length) {
+    toast('O\'quvchilar ro\'yxati bo\'sh!', 'minus');
+    return;
+  }
+  const students = DB.get(KEY_STUDENTS, []);
+  const records = DB.get(KEY_ATTENDANCE, []);
+  let penalized = 0;
+
+  sels.forEach(sel => {
+    const sid = sel.getAttribute('data-sid');
+    const status = sel.value;
+    const st = students.find(x => x.id === sid);
+    if (!st) return;
+    const delta = status === 'kelmadi' ? -10 : (status === 'kechikdi' ? -3 : 0);
+    if (delta !== 0) {
+      st.score = (Number(st.score) || 0) + delta;
+      if (!Array.isArray(st.history)) st.history = [];
+      st.history.push({
+        id: 'att_' + Date.now() + '_' + sid,
+        type: 'minus',
+        amount: Math.abs(delta),
+        reason: status === 'kelmadi' ? `❌ Davomat: Kelmadi (${date})` : `⏰ Davomat: Kechikdi (${date})`,
+        date: new Date().toISOString()
+      });
+      penalized++;
+      notifyParentTelegram(sid, status === 'kelmadi'
+        ? `❌ <b>Davomat ogohlantirishi</b>\n👤 O'quvchi: <b>${st.name}</b>\n📅 Sana: ${date}\nHolat: <b>Kelmadi (-10 ball)</b>\n⭐ Joriy ball: <b>${st.score}</b>`
+        : `⏰ <b>Davomat ogohlantirishi</b>\n👤 O'quvchi: <b>${st.name}</b>\n📅 Sana: ${date}\nHolat: <b>Kechikdi (-3 ball)</b>\n⭐ Joriy ball: <b>${st.score}</b>`
+      );
+    }
+    records.push({
+      id: 'attrec_' + Date.now() + '_' + sid,
+      teacherId: currentTeacherId || '',
+      groupId,
+      studentId: sid,
+      studentName: st.name,
+      date,
+      status,
+      delta,
+      createdAt: new Date().toISOString()
+    });
+  });
+
+  DB.set(KEY_STUDENTS, students);
+  DB.set(KEY_ATTENDANCE, records);
+  toast(`✅ Davomat saqlandi! ${penalized} ta o'quvchiga avto-ball qo'llandi.`, 'plus');
+  renderTeacherAttendanceHistory();
+  if (typeof renderStudentsGrid === 'function') renderStudentsGrid();
+}
+
+function renderTeacherAttendanceHistory() {
+  const el = document.getElementById('teacher-att-history');
+  if (!el) return;
+  const recs = DB.get(KEY_ATTENDANCE, []).filter(r => !currentTeacherId || r.teacherId === currentTeacherId);
+  if (!recs.length) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:.86rem">Hali davomat yozilmagan.</p>';
+    return;
+  }
+  el.innerHTML = recs.slice(-20).reverse().map(r => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,.03);border-radius:8px;margin-bottom:6px;font-size:.82rem">
+      <div><b>${escapeHtml(r.studentName)}</b> <span style="color:var(--muted)">· ${escapeHtml(r.date)}</span></div>
+      <span style="color:${r.status==='keldi' ? '#34d399' : (r.status==='kechikdi' ? '#fbbf24' : '#f87171')};font-weight:600">
+        ${r.status === 'keldi' ? '✅ Keldi' : (r.status === 'kechikdi' ? '⏰ Kechikdi (-3)' : '❌ Kelmadi (-10)')}
+      </span>
+    </div>
+  `).join('');
+}
+
+function renderStudentAttendanceTab() {
+  const container = document.getElementById('s-attendance-container');
+  if (!container) return;
+  const st = DB.get(KEY_STUDENTS, []).find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+  if (!st) return;
+  const recs = DB.get(KEY_ATTENDANCE, []).filter(r => r.studentId === st.id);
+  if (!recs.length) {
+    container.innerHTML = '<div class="ai-panel-card"><p style="color:var(--muted);margin:0">Hozircha davomat qaydlari yo\'q.</p></div>';
+    return;
+  }
+  const presentCount = recs.filter(r => r.status === 'keldi').length;
+  const pct = Math.round((presentCount / recs.length) * 100);
+  container.innerHTML = `
+    <div class="ai-panel-card" style="margin-bottom:14px">
+      <div style="font-size:1rem;font-weight:700;color:var(--green-light)">Davomat ko'rsatkichi: ${pct}% (${presentCount}/${recs.length} dars)</div>
+    </div>
+    ${recs.slice().reverse().map(r => `
+      <div class="ai-panel-card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;padding:12px 16px">
+        <span>📅 ${escapeHtml(r.date)}</span>
+        <span style="font-weight:600;color:${r.status==='keldi' ? '#34d399' : (r.status==='kechikdi' ? '#fbbf24' : '#f87171')}">
+          ${r.status === 'keldi' ? '✅ Keldi' : (r.status === 'kechikdi' ? '⏰ Kechikdi (-3 ball)' : '❌ Kelmadi (-10 ball)')}
+        </span>
+      </div>
+    `).join('')}
+  `;
+}
+
+// ============================================================
+//  IMTIHON NATIJALARI & SERTIFIKATLAR (MEGA PRO)
+// ============================================================
+const KEY_EXAM_RESULTS = 'csh_exam_results';
+
+function populateExamResultSelectors() {
+  const exSel = document.getElementById('exres-exam-sel');
+  const stSel = document.getElementById('exres-student-sel');
+  if (exSel) {
+    const exams = DB.get(KEY_EXAMS, []).filter(e => !currentTeacherId || e.teacherId === currentTeacherId);
+    exSel.innerHTML = exams.length
+      ? exams.map(e => `<option value="${e.id}">${escapeHtml(e.title)}</option>`).join('')
+      : '<option value="">Avval imtihon e\'lon qiling</option>';
+  }
+  if (stSel) {
+    const students = DB.get(KEY_STUDENTS, []).filter(s => !currentTeacherId || s.teacherId === currentTeacherId);
+    stSel.innerHTML = students.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+  }
+  renderTeacherExamResultsList();
+}
+
+function saveExamResultAndCert() {
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const plan = getTeacherPlan(teacher);
+  const examId = document.getElementById('exres-exam-sel')?.value;
+  const studentId = document.getElementById('exres-student-sel')?.value;
+  const score = Number(document.getElementById('exres-score-inp')?.value);
+  if (!examId || !studentId || isNaN(score) || score < 0 || score > 100) {
+    toast('Imtihon, o\'quvchi va 0-100 oralig\'idagi ballni kiriting!', 'minus');
+    return;
+  }
+  const exam = DB.get(KEY_EXAMS, []).find(e => e.id === examId);
+  const student = DB.get(KEY_STUDENTS, []).find(s => s.id === studentId);
+  const results = DB.get(KEY_EXAM_RESULTS, []);
+  results.push({
+    id: 'exres_' + Date.now(),
+    teacherId: currentTeacherId || '',
+    teacherName: teacher ? teacher.name : 'O\'qituvchi',
+    examId,
+    examTitle: exam ? exam.title : 'Imtihon',
+    studentId,
+    studentName: student ? student.name : 'O\'quvchi',
+    score,
+    hasCert: plan === 'mega_pro',
+    createdAt: new Date().toISOString()
+  });
+  DB.set(KEY_EXAM_RESULTS, results);
+  if (student) {
+    notifyParentTelegram(studentId, `🏆 <b>Imtihon natijasi!</b>\n👤 O'quvchi: <b>${student.name}</b>\n📝 Imtihon: <b>${exam ? exam.title : 'Imtihon'}</b>\n📊 Natija: <b>${score} / 100 ball</b>`);
+  }
+  document.getElementById('exres-score-inp').value = '';
+  toast(plan === 'mega_pro' ? '🏆 Natija saqlandi va PDF Sertifikat tayyor!' : '✅ Natija saqlandi! (PDF Sertifikat uchun MEGA PRO kerak)', 'plus');
+  renderTeacherExamResultsList();
+}
+
+function renderTeacherExamResultsList() {
+  const el = document.getElementById('teacher-exam-results-list');
+  if (!el) return;
+  const results = DB.get(KEY_EXAM_RESULTS, []).filter(r => !currentTeacherId || r.teacherId === currentTeacherId);
+  if (!results.length) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:.82rem">Hali imtihon natijalari kiritilmagan.</p>';
+    return;
+  }
+  el.innerHTML = results.slice().reverse().map(r => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:6px;font-size:.82rem">
+      <div><b>${escapeHtml(r.studentName)}</b> · ${escapeHtml(r.examTitle)} — <b style="color:#fde68a">${r.score} ball</b></div>
+      ${r.hasCert ? `<button class="btn-auth" style="width:auto;padding:4px 10px;font-size:.74rem" onclick="downloadExamCertificatePdf('${r.id}')"><i class="fas fa-award"></i> Sertifikat</button>` : '<span style="color:var(--muted);font-size:.74rem">Tekin</span>'}
+    </div>
+  `).join('');
+}
+
+function downloadExamCertificatePdf(resId) {
+  const r = DB.get(KEY_EXAM_RESULTS, []).find(x => x.id === resId);
+  if (!r) return;
+  if (window.jspdf && window.jspdf.jsPDF) {
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, 842, 595, 'F');
+    doc.setDrawColor(245, 158, 11);
+    doc.setLineWidth(6);
+    doc.rect(30, 30, 782, 535);
+    doc.setTextColor(253, 230, 138);
+    doc.setFontSize(36);
+    doc.text('SERTIFIKAT', 421, 130, { align: 'center' });
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(18);
+    doc.text('Ushbu sertifikat quyidagi o\'quvchiga beriladi:', 421, 200, { align: 'center' });
+    doc.setTextColor(52, 211, 153);
+    doc.setFontSize(30);
+    doc.text(r.studentName, 421, 265, { align: 'center' });
+    doc.setTextColor(226, 232, 240);
+    doc.setFontSize(16);
+    doc.text(`Imtihon: ${r.examTitle}`, 421, 330, { align: 'center' });
+    doc.text(`Natija: ${r.score} / 100 ball`, 421, 365, { align: 'center' });
+    doc.setFontSize(12);
+    doc.setTextColor(148, 163, 184);
+    doc.text(`O'qituvchi: ${r.teacherName}  |  Sana: ${new Date(r.createdAt).toLocaleDateString('uz-UZ')}`, 421, 470, { align: 'center' });
+    doc.save(`Sertifikat_${r.studentName.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`);
+  } else {
+    toast('PDF kutubxonasi yuklanmadi', 'minus');
+  }
+}
+
+// ============================================================
+//  DARS JADVALI (TEACHER & STUDENT)
+// ============================================================
+const KEY_SCHEDULE = 'csh_schedule';
+
+function renderTeacherScheduleTab() {
+  populateGroupSelectOptions('sch-group-sel');
+  const listEl = document.getElementById('teacher-schedule-list');
+  if (!listEl) return;
+  const items = DB.get(KEY_SCHEDULE, []).filter(x => !currentTeacherId || x.teacherId === currentTeacherId);
+  if (!items.length) {
+    listEl.innerHTML = '<p style="color:var(--muted);font-size:.86rem">Hali dars jadvali kiritilmagan.</p>';
+    return;
+  }
+  listEl.innerHTML = items.map(it => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;background:rgba(255,255,255,.04);border-radius:10px;margin-bottom:8px">
+      <div>
+        <strong style="color:var(--green-light)">${escapeHtml(it.groupName || 'Barcha guruhlar')}</strong>
+        <div style="font-size:.82rem;margin-top:3px">📅 ${escapeHtml(it.days)} · ⏰ ${escapeHtml(it.time)} ${it.room ? `· 🚪 ${escapeHtml(it.room)}` : ''}</div>
+      </div>
+      <button class="btn-danger" style="padding:5px 10px;font-size:.76rem" onclick="deleteScheduleItem('${it.id}')"><i class="fas fa-trash"></i></button>
+    </div>
+  `).join('');
+}
+
+function saveScheduleItem() {
+  const groupId = document.getElementById('sch-group-sel')?.value || '';
+  const days = (document.getElementById('sch-days-inp')?.value || '').trim();
+  const time = (document.getElementById('sch-time-inp')?.value || '').trim();
+  const room = (document.getElementById('sch-room-inp')?.value || '').trim();
+  if (!days || !time) {
+    toast('Hafta kunlari va vaqtni kiriting!', 'minus');
+    return;
+  }
+  const group = DB.get(KEY_GROUPS, []).find(g => g.id === groupId);
+  const items = DB.get(KEY_SCHEDULE, []);
+  items.push({
+    id: 'sch_' + Date.now(),
+    teacherId: currentTeacherId || '',
+    groupId,
+    groupName: group ? group.name : 'Barcha guruhlar',
+    days,
+    time,
+    room
+  });
+  DB.set(KEY_SCHEDULE, items);
+  document.getElementById('sch-days-inp').value = '';
+  document.getElementById('sch-time-inp').value = '';
+  document.getElementById('sch-room-inp').value = '';
+  toast('📅 Dars jadvalga qo\'shildi!', 'plus');
+  renderTeacherScheduleTab();
+}
+
+function deleteScheduleItem(id) {
+  DB.set(KEY_SCHEDULE, DB.get(KEY_SCHEDULE, []).filter(x => x.id !== id));
+  toast('Jadvaldan o\'chirildi', 'minus');
+  renderTeacherScheduleTab();
+}
+
+function renderStudentScheduleTab() {
+  const container = document.getElementById('s-schedule-container');
+  if (!container) return;
+  const st = DB.get(KEY_STUDENTS, []).find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+  const items = DB.get(KEY_SCHEDULE, []).filter(x => !x.groupId || (st && x.groupId === st.groupId));
+  if (!items.length) {
+    container.innerHTML = '<div class="ai-panel-card"><p style="color:var(--muted);margin:0">Hozircha dars jadvali kiritilmagan.</p></div>';
+    return;
+  }
+  container.innerHTML = items.map(it => `
+    <div class="ai-panel-card" style="margin-bottom:10px">
+      <div style="font-weight:700;color:var(--green-light);margin-bottom:4px">${escapeHtml(it.groupName)}</div>
+      <div style="font-size:.9rem">📅 ${escapeHtml(it.days)} &nbsp;·&nbsp; ⏰ ${escapeHtml(it.time)} ${it.room ? `&nbsp;·&nbsp; 🚪 ${escapeHtml(it.room)}` : ''}</div>
+    </div>
+  `).join('');
+}
+
+function notifyParentTelegram(studentId, message) {
+  if (!studentId || !message) return;
+  fetch('/api/tg/notify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ studentId, message })
+  }).catch(() => {});
+}
+
+// ============================================================
+//  OTA-ONA NAZORATI (PARENT VIEW)
+// ============================================================
+function renderStudentProfileTab() {
+  const container = document.getElementById('s-profile-container');
+  if (!container) return;
+  const codeLower = String(typeof currentStudentCode !== 'undefined' ? currentStudentCode : '').trim().toLowerCase();
+  const st = DB.get(KEY_STUDENTS, []).find(s =>
+    (s.login && s.login.toLowerCase() === codeLower) ||
+    (s.code && String(s.code).toLowerCase() === codeLower) ||
+    (s.id && String(s.id).toLowerCase() === codeLower)
+  );
+  const group = st ? DB.get(KEY_GROUPS, []).find(g => g.id === st.groupId) : null;
+  const studentName = st ? st.name : (document.getElementById('s-nav-name')?.textContent || 'O\'quvchi');
+  const studentLogin = st ? (st.login || st.code || '—') : (currentStudentCode || '—');
+  const studentId = st ? st.id : (currentStudentCode || '—');
+  container.innerHTML = `
+    <div class="ai-panel-card" style="margin-bottom:16px">
+      <div style="font-size:1.1rem;font-weight:700;color:var(--green-light);margin-bottom:8px">👤 ${escapeHtml(studentName)}</div>
+      <div style="font-size:.88rem;color:var(--muted);margin-bottom:14px">
+        Login: <b style="color:var(--text)">${escapeHtml(studentLogin)}</b> &nbsp;·&nbsp;
+        Guruh: <b style="color:var(--text)">${escapeHtml(group ? group.name : '—')}</b>
+      </div>
+      <div style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);border-radius:12px;padding:16px">
+        <div style="font-size:.86rem;color:#7dd3fc;font-weight:700;margin-bottom:8px"><i class="fab fa-telegram-plane"></i> O'quvchi ID (Ota-ona nazorati uchun)</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <code id="s-profile-id-val" style="background:rgba(0,0,0,.35);padding:6px 12px;border-radius:8px;color:#fde68a;font-size:1rem;font-weight:700">${escapeHtml(studentId)}</code>
+          <button class="btn-auth" style="width:auto;padding:6px 14px;font-size:.82rem" onclick="navigator.clipboard.writeText('${escapeHtml(studentId)}');toast('ID nusxalandi!','plus')">
+            <i class="fas fa-copy"></i> Nusxalash
+          </button>
+        </div>
+        <div style="font-size:.82rem;color:var(--muted);margin-bottom:12px">
+          Ota-onangiz <b>@cashiercrm_bot</b> ga kirib <code>/start</code> bossin va yuqoridagi ID ni kiritsin — davomat va imtihon natijalari avtomatik Telegramga boradi!
+        </div>
+        <a href="https://t.me/cashiercrm_bot" target="_blank" class="btn-auth" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;width:auto;padding:9px 18px;font-size:.86rem">
+          <i class="fab fa-telegram-plane"></i> @cashiercrm_bot ga o'tish
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+function openParentViewModal() {
+  document.getElementById('parent-view-modal').classList.add('open');
+}
+
+function openStudentParentTgModal() {
+  const st = DB.get(KEY_STUDENTS, []).find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+  const idText = st ? st.id : (currentStudentCode || '—');
+  const modal = document.getElementById('parent-view-modal');
+  const resEl = document.getElementById('parent-student-result');
+  const inp = document.getElementById('parent-student-code');
+  if (inp) inp.value = idText;
+  if (resEl) {
+    resEl.innerHTML = `
+      <div style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);border-radius:12px;padding:14px;margin-bottom:10px">
+        <div style="font-size:.86rem;color:#7dd3fc;font-weight:700;margin-bottom:6px"><i class="fab fa-telegram-plane"></i> Telegramda Ota-ona Nazorati</div>
+        <div style="font-size:.84rem;margin-bottom:8px">O'quvchi ID: <code style="background:rgba(0,0,0,.35);padding:3px 8px;border-radius:6px;color:#fde68a;font-weight:700">${escapeHtml(idText)}</code></div>
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:10px">Botga kirib <b>/start</b> bosing va yuqoridagi ID ni kiriting — davomat va imtihon natijalari avtomatik Telegramga boradi!</div>
+        <a href="https://t.me/cashiercrm_bot" target="_blank" class="btn-auth" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;width:auto;padding:8px 16px;font-size:.84rem">
+          <i class="fab fa-telegram-plane"></i> @cashiercrm_bot ga o'tish
+        </a>
+      </div>
+    `;
+  }
+  if (modal) {
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+    modal.style.zIndex = '9999';
+  }
+}
+
+function lookupParentStudent() {
+  const code = (document.getElementById('parent-student-code')?.value || '').trim().toLowerCase();
+  const resEl = document.getElementById('parent-student-result');
+  if (!resEl) return;
+  if (!code) {
+    resEl.innerHTML = '<p style="color:#f87171">O\'quvchi kodi yoki loginini kiriting.</p>';
+    return;
+  }
+  const st = DB.get(KEY_STUDENTS, []).find(s =>
+    (s.login && s.login.toLowerCase() === code) ||
+    (s.code && String(s.code).toLowerCase() === code)
+  );
+  if (!st) {
+    resEl.innerHTML = '<p style="color:#f87171">Bunday kodli o\'quvchi topilmadi.</p>';
+    return;
+  }
+  const attRecs = DB.get(KEY_ATTENDANCE, []).filter(r => r.studentId === st.id);
+  const present = attRecs.filter(r => r.status === 'keldi').length;
+  const attPct = attRecs.length ? Math.round((present / attRecs.length) * 100) : 100;
+  const exams = DB.get(KEY_EXAM_RESULTS, []).filter(r => r.studentId === st.id);
+
+  resEl.innerHTML = `
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px">
+      <div style="font-size:1.05rem;font-weight:700;color:var(--green-light);margin-bottom:6px">👤 ${escapeHtml(st.name)}</div>
+      <div style="font-size:.85rem;margin-bottom:10px">
+        ⭐ Umumiy ball: <b>${st.score || 0}</b> &nbsp;·&nbsp; 📅 Davomat: <b>${attPct}%</b> (${present}/${attRecs.length})
+      </div>
+      <div style="font-size:.84rem;font-weight:600;margin-bottom:4px;color:#fde68a">📝 Oxirgi imtihon natijalari:</div>
+      ${exams.length ? exams.slice(-3).reverse().map(e => `<div style="font-size:.82rem;margin-bottom:3px">• ${escapeHtml(e.examTitle)}: <b>${e.score} ball</b></div>`).join('') : '<div style="font-size:.8rem;color:var(--muted)">Hali imtihon natijalari yo\'q</div>'}
+    </div>
+  `;
+}
+
+</script>
+<script>
+setTimeout(function() {
+  document.querySelectorAll('.splash-screen').forEach(function(el) {
+    el.classList.add('hiding');
+  });
+}, 1200);
 </script>
 </body>
 </html>
