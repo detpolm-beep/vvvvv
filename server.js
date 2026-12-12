@@ -457,12 +457,12 @@ function startTelegramBot() {
 
           if (["📊 Ballni ko'rish", "📅 Davomat", "📝 Imtihon natijalari", "💳 To'lov holati"].includes(text)) {
             const links = await getKvJson('csh_tg_links', {});
-            const linkedSid = Object.keys(links).find(sid => Array.isArray(links[sid]) && links[sid].includes(chatId));
+            const students = await getKvJson('csh_students', []);
+            const linkedSid = Object.keys(links).reverse().find(sid => Array.isArray(links[sid]) && links[sid].includes(chatId) && students.some(s => s.id === sid));
             if (!linkedSid) {
               await tgApi('sendMessage', { chat_id: chatId, text: "❗ Avval o'quvchi ID sini yuborib ulaning." });
               continue;
             }
-            const students = await getKvJson('csh_students', []);
             const st = students.find(s => s.id === linkedSid);
             if (!st) {
               await tgApi('sendMessage', { chat_id: chatId, text: "❌ O'quvchi topilmadi." });
@@ -509,11 +509,12 @@ function startTelegramBot() {
             continue;
           }
           const links = await getKvJson('csh_tg_links', {});
+          Object.keys(links).forEach(k => {
+            if (Array.isArray(links[k])) links[k] = links[k].filter(id => id !== chatId);
+          });
           if (!Array.isArray(links[st.id])) links[st.id] = [];
-          if (!links[st.id].includes(chatId)) {
-            links[st.id].push(chatId);
-            await setKvJson('csh_tg_links', links);
-          }
+          links[st.id].push(chatId);
+          await setKvJson('csh_tg_links', links);
           const totalScore = Array.isArray(st.entries)
             ? st.entries.reduce((sum, e) => sum + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0)
             : (st.score || 0);
