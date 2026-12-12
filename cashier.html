@@ -13334,9 +13334,10 @@ setTimeout(function() {
 <script>
 window.sendUnpaidTelegramReminders = function() {
   if (typeof DB === 'undefined') return;
+  var curMonth = (typeof selectedPaymentMonth !== 'undefined' && selectedPaymentMonth) ? selectedPaymentMonth : (typeof getCurrentMonthKey === 'function' ? getCurrentMonthKey() : '');
   var students = DB.get('csh_students', []).filter(function(s) {
     var matchTeacher = typeof currentTeacherId === 'undefined' || !currentTeacherId || s.teacherId === currentTeacherId;
-    var isPaid = typeof isStudentPaidForMonth === 'function' ? isStudentPaidForMonth(s.id) : !!s.paid;
+    var isPaid = typeof isStudentPaidForMonth === 'function' ? isStudentPaidForMonth(s.id, curMonth) : !!s.paid;
     return matchTeacher && !isPaid;
   });
   if (!students.length) {
