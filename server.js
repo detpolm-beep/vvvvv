@@ -472,9 +472,12 @@ function startTelegramBot() {
             links[st.id].push(chatId);
             await setKvJson('csh_tg_links', links);
           }
+          const totalScore = Array.isArray(st.entries)
+            ? st.entries.reduce((sum, e) => sum + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0)
+            : (st.score || 0);
           await tgApi('sendMessage', {
             chat_id: chatId,
-            text: `✅ <b>${st.name}</b> muvaffaqiyatli ulandi!\n⭐ Joriy ball: <b>${st.score || 0}</b>\n\nEndi davomat (kelmadi/kechikdi) va imtihon natijalari shu yerga avtomatik kelib turadi.`,
+            text: `✅ <b>${st.name}</b> muvaffaqiyatli ulandi!\n⭐ Joriy ball: <b>${totalScore}</b>\n\nEndi davomat (kelmadi/kechikdi), ball o'zgarishi va imtihon natijalari shu yerga avtomatik kelib turadi.`,
             parse_mode: 'HTML'
           });
         }
