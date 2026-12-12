@@ -12523,8 +12523,9 @@ function recordTeacherDailyUsage(teacherId, fieldName) {
 function populateGroupSelectOptions(selectId) {
   const sel = document.getElementById(selectId);
   if (!sel) return;
-  const groups = (typeof DB !== 'undefined' ? DB.get(KEY_GROUPS, []) : [])
-    .filter(g => typeof currentTeacherId === 'undefined' || !currentTeacherId || g.teacherId === currentTeacherId);
+  const allGroups = typeof DB !== 'undefined' ? DB.get(KEY_GROUPS, []) : [];
+  const filtered = allGroups.filter(g => typeof currentTeacherId === 'undefined' || !currentTeacherId || !g.teacherId || g.teacherId === currentTeacherId);
+  const groups = filtered.length ? filtered : allGroups;
   const prev = sel.value;
   sel.innerHTML = '<option value="">Barcha guruhlar</option>' +
     groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
