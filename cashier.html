@@ -4762,16 +4762,16 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
       <i class="fas fa-robot"></i> AI Testlar
       <span class="ai-nav-badge" id="t-tests-badge" style="display:none">0</span>
     </button>
-    <button class="tnav-btn" id="tnav-exam" onclick="switchTeacherTab('exam')">
+    <button class="tnav-btn" id="tnav-exam" onclick="switchTeacherTab('exam');if(typeof renderTeacherExamTab==='function')renderTeacherExamTab();">
       <i class="fas fa-file-signature"></i> IMTIHON
     </button>
-    <button class="tnav-btn" id="tnav-pdf" onclick="switchTeacherTab('pdf')">
+    <button class="tnav-btn" id="tnav-pdf" onclick="switchTeacherTab('pdf');if(typeof renderTeacherPdfTab==='function')renderTeacherPdfTab();">
       <i class="fas fa-file-pdf"></i> PDF Export
     </button>
-    <button class="tnav-btn" id="tnav-attendance" onclick="switchTeacherTab('attendance')">
+    <button class="tnav-btn" id="tnav-attendance" onclick="switchTeacherTab('attendance');if(typeof renderTeacherAttendanceTab==='function')renderTeacherAttendanceTab();">
       <i class="fas fa-calendar-check"></i> Davomat
     </button>
-    <button class="tnav-btn" id="tnav-schedule" onclick="switchTeacherTab('schedule')">
+    <button class="tnav-btn" id="tnav-schedule" onclick="switchTeacherTab('schedule');if(typeof renderTeacherScheduleTab==='function')renderTeacherScheduleTab();">
       <i class="fas fa-calendar-alt"></i> Dars jadvali
     </button>
   </div>
