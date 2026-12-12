@@ -6166,7 +6166,30 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
           <h3 class="section-title" style="margin:0"><i class="fas fa-id-card" style="color:#38bdf8"></i> Mening Profilim &amp; ID</h3>
         </div>
-        <div id="s-profile-container"></div>
+        <div id="s-profile-container">
+          <div class="ai-panel-card" style="margin-bottom:16px">
+            <div id="s-prof-name" style="font-size:1.1rem;font-weight:700;color:var(--green-light);margin-bottom:8px">👤 O'quvchi</div>
+            <div id="s-prof-meta" style="font-size:.88rem;color:var(--muted);margin-bottom:14px">Login: — · Guruh: —</div>
+            <div style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);border-radius:12px;padding:16px">
+              <div style="font-size:.86rem;color:#7dd3fc;font-weight:700;margin-bottom:8px"><i class="fab fa-telegram-plane"></i> O'quvchi ID (Ota-ona nazorati uchun)</div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <code id="s-profile-id-val" style="background:rgba(0,0,0,.35);padding:6px 12px;border-radius:8px;color:#fde68a;font-size:1rem;font-weight:700">—</code>
+                <button class="btn-auth" style="width:auto;padding:6px 14px;font-size:.82rem" onclick="var v=document.getElementById('s-profile-id-val').textContent;navigator.clipboard.writeText(v);toast('ID nusxalandi!','plus')">
+                  <i class="fas fa-copy"></i> Nusxalash
+                </button>
+                <button class="btn-auth" style="width:auto;padding:6px 14px;font-size:.82rem;background:rgba(56,189,248,.2);border:1px solid rgba(56,189,248,.4)" onclick="generateStudentParentId()">
+                  <i class="fas fa-sync-alt"></i> ID Generate
+                </button>
+              </div>
+              <div style="font-size:.82rem;color:var(--muted);margin-bottom:12px">
+                Ota-onangiz <b>@cashiercrm_bot</b> ga kirib <code>/start</code> bossin va yuqoridagi ID ni kiritsin — davomat va imtihon natijalari avtomatik Telegramga boradi!
+              </div>
+              <a href="https://t.me/cashiercrm_bot" target="_blank" class="btn-auth" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;width:auto;padding:9px 18px;font-size:.86rem">
+                <i class="fab fa-telegram-plane"></i> @cashiercrm_bot ga o'tish
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
