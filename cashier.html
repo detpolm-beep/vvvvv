@@ -13326,6 +13326,28 @@ setTimeout(function() {
   });
 }, 1200);
 </script>
+<script>
+window.renderTeacherAttendanceTab = function() {
+  try {
+    var sel = document.getElementById('att-group-sel');
+    if (sel && typeof DB !== 'undefined') {
+      var allGroups = DB.get('csh_groups', []);
+      var filtered = allGroups.filter(function(g) { return typeof currentTeacherId === 'undefined' || !currentTeacherId || !g.teacherId || g.teacherId === currentTeacherId; });
+      var groups = filtered.length ? filtered : allGroups;
+      sel.innerHTML = '<option value="">Barcha guruhlar</option>' + groups.map(function(g) { return '<option value="' + g.id + '">' + g.name + '</option>'; }).join('');
+    }
+    var dateInp = document.getElementById('att-date-inp');
+    if (dateInp && !dateInp.value) {
+      var d = new Date();
+      dateInp.value = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+    if (typeof renderAttendanceStudentsList === 'function') renderAttendanceStudentsList();
+    if (typeof renderTeacherAttendanceHistory === 'function') renderTeacherAttendanceHistory();
+  } catch (e) {
+    if (typeof toast === 'function') toast('Xato: ' + e.message, 'minus');
+  }
+};
+</script>
 </body>
 </html>
 <script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="d5172e5e-80d7-4d90-8db7-141b633a8cc6" data-app-host="app.netlify.com" data-account-tier="free"></script>
