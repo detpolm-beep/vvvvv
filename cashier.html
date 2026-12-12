@@ -12869,11 +12869,15 @@ function renderStudentPdfTab() {
 const KEY_ATTENDANCE = 'csh_attendance';
 
 function renderTeacherAttendanceTab() {
-  populateGroupSelectOptions('att-group-sel');
-  const dateInp = document.getElementById('att-date-inp');
-  if (dateInp && !dateInp.value) dateInp.value = getTodayDateKey();
-  renderAttendanceStudentsList();
-  renderTeacherAttendanceHistory();
+  try {
+    populateGroupSelectOptions('att-group-sel');
+    const dateInp = document.getElementById('att-date-inp');
+    if (dateInp && !dateInp.value) dateInp.value = getTodayDateKey();
+    renderAttendanceStudentsList();
+    renderTeacherAttendanceHistory();
+  } catch (e) {
+    if (typeof toast === 'function') toast('Davomat xatosi: ' + e.message, 'minus');
+  }
 }
 
 function renderAttendanceStudentsList() {
