@@ -5055,6 +5055,11 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
 
     <!-- ===== PAYMENTS TAB (TO'LOV) ===== -->
     <div id="tab-content-payments" style="display:none">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+        <button class="btn-auth" style="width:auto;padding:8px 16px;font-size:.84rem;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.4)" onclick="sendUnpaidTelegramReminders()">
+          <i class="fab fa-telegram-plane"></i> To'lamaganlarga Telegram Eslatma
+        </button>
+      </div>
       <div class="students-top-row" style="margin-bottom:18px">
         <h2 class="page-title"><i class="fas fa-credit-card" style="color:var(--green-light)"></i> Oylik To'lovlar Nazorati</h2>
         <div class="pay-top-controls">
@@ -13327,6 +13332,22 @@ setTimeout(function() {
 }, 1200);
 </script>
 <script>
+window.sendUnpaidTelegramReminders = function() {
+  if (typeof DB === 'undefined') return;
+  var students = DB.get('csh_students', []).filter(function(s) {
+    return (typeof currentTeacherId === 'undefined' || !currentTeacherId || s.teacherId === currentTeacherId) && !s.paid;
+  });
+  if (!students.length) {
+    if (typeof toast === 'function') toast("To'lamagan o'quvchilar yo'q!", 'plus');
+    return;
+  }
+  students.forEach(function(s) {
+    if (typeof notifyParentTelegram === 'function') {
+      notifyParentTelegram(s.id, "💳 <b>Oylik to'lov eslatmasi</b>\n👤 O'quvchi: <b>" + s.name + "</b>\nIltimos, joriy oy uchun to'lovni amalga oshiring.");
+    }
+  });
+  if (typeof toast === 'function') toast("📨 " + students.length + " ta o'quvchining ota-onasiga Telegram eslatma yuborildi!", 'plus');
+};
 window.escapeHtml = window.escapeHtml || function(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 };
