@@ -13327,6 +13327,31 @@ setTimeout(function() {
 }, 1200);
 </script>
 <script>
+window.renderAttendanceStudentsList = function() {
+  var groupId = (document.getElementById('att-group-sel') && document.getElementById('att-group-sel').value) || '';
+  var listEl = document.getElementById('att-students-list');
+  if (!listEl || typeof DB === 'undefined') return;
+  var allStudents = DB.get('csh_students', []);
+  var students = allStudents.filter(function(s) {
+    var matchTeacher = typeof currentTeacherId === 'undefined' || !currentTeacherId || !s.teacherId || s.teacherId === currentTeacherId;
+    var matchGroup = !groupId || s.groupId === groupId;
+    return matchTeacher && matchGroup;
+  });
+  if (!students.length) {
+    listEl.innerHTML = '<p style="color:var(--muted);font-size:.85rem">Guruhda o\'quvchilar topilmadi.</p>';
+    return;
+  }
+  listEl.innerHTML = students.map(function(s) {
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.03);border-radius:8px;margin-bottom:6px">' +
+      '<span style="font-size:.88rem;font-weight:600">' + (typeof escapeHtml === 'function' ? escapeHtml(s.name) : s.name) + '</span>' +
+      '<select class="att-status-sel student-group-select" data-sid="' + s.id + '" style="padding:4px 8px;font-size:.8rem">' +
+        '<option value="keldi">✅ Keldi (0)</option>' +
+        '<option value="kechikdi">⏰ Kechikdi (-3 ball)</option>' +
+        '<option value="kelmadi">❌ Kelmadi (-10 ball)</option>' +
+      '</select></div>';
+  }).join('');
+};
+
 window.renderTeacherAttendanceTab = function() {
   try {
     var sel = document.getElementById('att-group-sel');
