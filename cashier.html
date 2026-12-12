@@ -7542,6 +7542,10 @@ function addEntry(type) {
   const teacherName = currentTeacher ? currentTeacher.name : "O'qituvchi";
   st.entries.unshift({ id:uid(), reason, amount, type, date:new Date().toISOString(), givenBy:currentTeacherId, givenByName:teacherName, role:'teacher' });
   DB.set(KEY_STUDENTS, students);
+  const newTotal = st.entries.reduce((sum, e) => sum + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0);
+  if (typeof notifyParentTelegram === 'function') {
+    notifyParentTelegram(st.id, `${type === 'plus' ? '➕' : '➖'} <b>Ball ${type === 'plus' ? "qo'shildi" : 'ayrildi'}</b>\n👤 O'quvchi: <b>${st.name}</b>\n📝 Sabab: ${reason}\n📊 Miqdor: <b>${type === 'plus' ? '+' : '-'}${amount} ball</b>\n⭐ Joriy ball: <b>${newTotal}</b>`);
+  }
   document.getElementById('entry-reason').value = '';
   document.getElementById('entry-amount').value = '1';
   selectedReasonId = null;
@@ -12911,19 +12915,22 @@ function saveAttendanceRecords() {
     if (!st) return;
     const delta = status === 'kelmadi' ? -10 : (status === 'kechikdi' ? -3 : 0);
     if (delta !== 0) {
-      st.score = (Number(st.score) || 0) + delta;
-      if (!Array.isArray(st.history)) st.history = [];
-      st.history.push({
+      if (!Array.isArray(st.entries)) st.entries = [];
+      st.entries.unshift({
         id: 'att_' + Date.now() + '_' + sid,
         type: 'minus',
         amount: Math.abs(delta),
         reason: status === 'kelmadi' ? `❌ Davomat: Kelmadi (${date})` : `⏰ Davomat: Kechikdi (${date})`,
-        date: new Date().toISOString()
+        date: new Date().toISOString(),
+        givenBy: currentTeacherId || '',
+        givenByName: "Davomat",
+        role: 'teacher'
       });
+      const newTotal = st.entries.reduce((sum, e) => sum + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0);
       penalized++;
       notifyParentTelegram(sid, status === 'kelmadi'
-        ? `❌ <b>Davomat ogohlantirishi</b>\n👤 O'quvchi: <b>${st.name}</b>\n📅 Sana: ${date}\nHolat: <b>Kelmadi (-10 ball)</b>\n⭐ Joriy ball: <b>${st.score}</b>`
-        : `⏰ <b>Davomat ogohlantirishi</b>\n👤 O'quvchi: <b>${st.name}</b>\n📅 Sana: ${date}\nHolat: <b>Kechikdi (-3 ball)</b>\n⭐ Joriy ball: <b>${st.score}</b>`
+        ? `❌ <b>Davomat ogohlantirishi</b>\n👤 O'quvchi: <b>${st.name}</b>\n📅 Sana: ${date}\nHolat: <b>Kelmadi (-10 ball)</b>\n⭐ Joriy ball: <b>${newTotal}</b>`
+        : `⏰ <b>Davomat ogohlantirishi</b>\n👤 O'quvchi: <b>${st.name}</b>\n📅 Sana: ${date}\nHolat: <b>Kechikdi (-3 ball)</b>\n⭐ Joriy ball: <b>${newTotal}</b>`
       );
     }
     records.push({
