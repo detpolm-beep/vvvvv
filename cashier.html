@@ -13327,6 +13327,9 @@ setTimeout(function() {
 }, 1200);
 </script>
 <script>
+window.escapeHtml = window.escapeHtml || function(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+};
 window.renderAttendanceStudentsList = function() {
   var groupId = (document.getElementById('att-group-sel') && document.getElementById('att-group-sel').value) || '';
   var listEl = document.getElementById('att-students-list');
