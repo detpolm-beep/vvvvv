@@ -8634,7 +8634,7 @@ function renderPeersGrid() {
   }
   // FINER faqat sinfdoshlarga -1 bera oladi
   const isFinerOnly = me.isFiner && !me.isCashier;
-  const classmates = DB.get(KEY_STUDENTS,[]).filter(s=>s.teacherId===me.teacherId && s.id!==me.id);
+  const classmates = DB.get(KEY_STUDENTS,[]).filter(s => s.teacherId === me.teacherId && s.groupId === me.groupId && s.id !== me.id);
   const grid = document.getElementById('s-peers-grid');
 
   if (isFinerOnly) {
