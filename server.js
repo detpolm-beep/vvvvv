@@ -477,7 +477,7 @@ function startTelegramBot() {
               const att = (await getKvJson('csh_attendance', [])).filter(r => r.studentId === st.id);
               const pres = att.filter(r => r.status === 'keldi').length;
               const pct = att.length ? Math.round((pres / att.length) * 100) : 100;
-              const last5 = att.slice(-5).reverse().map(r => `• ${r.date}: ${r.status === 'keldi' ? '✅ Keldi' : (r.status === 'kechikdi' ? '⏰ Kechikdi (-3)' : '❌ Kelmadi (-10)')}`).join('\n');
+              const last5 = att.slice(-5).reverse().map(r => `• ${r.date}: ${r.status === 'keldi' ? '✅ Keldi' : (r.status === 'sababli' ? '📝 Sababli' : (r.status === 'kechikdi' ? '⏰ Kechikdi (-3)' : '❌ Kelmadi (-10)'))}`).join('\n');
               await tgApi('sendMessage', { chat_id: chatId, text: `📅 <b>Davomat (${pct}%)</b>\n${last5 || 'Hali qaydlar yo\'q'}`, parse_mode: 'HTML', reply_markup: menuKeyboard });
             } else if (text === "📝 Imtihon natijalari") {
               const ex = (await getKvJson('csh_exam_results', [])).filter(r => r.studentId === st.id);
