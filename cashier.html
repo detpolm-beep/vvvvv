@@ -49,6 +49,7 @@
   <!-- Google Search Console tasdiqlash: quyidagi qatorni oching va content ga kodni qo'ying -->
   <!-- <meta name="google-site-verification" content="KOD"/> -->
   <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
   <link rel="apple-touch-icon" href="icon-192.png"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -4673,9 +4674,12 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
       </div>
 
       <div id="auth-error" class="auth-error"></div>
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);text-align:center">
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);text-align:center;display:flex;flex-direction:column;gap:8px">
         <button type="button" class="btn-auth" style="background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.35);color:#93c5fd" onclick="openParentViewModal()">
           <i class="fas fa-user-shield"></i> Ota-ona nazorati (Kod orqali kirish)
+        </button>
+        <button type="button" id="pwa-install-btn" class="btn-auth" style="display:none;background:rgba(18,185,122,.16);border:1px solid rgba(18,185,122,.4);color:#6ee7b7" onclick="installCashierPWA()">
+          <i class="fas fa-download"></i> Ilova sifatida o'rnatish (Bloklanmaydi)
         </button>
       </div>
     </div>
@@ -9009,11 +9013,46 @@ function toast(msg, type='info', details=null) {
   _tt = setTimeout(() => el.classList.remove('show'), 3800);
 }
 
-// ===== SERVICE WORKER (PWA) =====
+// ===== SERVICE WORKER & INSTALL PROMPT (PWA) =====
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
+}
+
+let _deferredInstallPrompt = null;
+(function initPwaInstall() {
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+    const btn = document.getElementById('pwa-install-btn');
+    if (btn) btn.style.display = 'block';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    _deferredInstallPrompt = null;
+    const btn = document.getElementById('pwa-install-btn');
+    if (btn) btn.style.display = 'none';
+    if (typeof toast === 'function') toast("✅ Ilova muvaffaqiyatli o'rnatildi!", 'plus');
+  });
+})();
+
+function installCashierPWA() {
+  if (_deferredInstallPrompt) {
+    _deferredInstallPrompt.prompt();
+    _deferredInstallPrompt.userChoice.finally(() => {
+      _deferredInstallPrompt = null;
+    });
+    return;
+  }
+  if (typeof toast === 'function') {
+    toast("Brauzer manzil satridagi o'rnatish (⊕) belgisini bosing!", 'info');
+  }
 }
 
 // ============================================================

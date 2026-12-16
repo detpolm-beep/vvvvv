@@ -1,0 +1,26 @@
+{
+  "name": "Cashiercrm - o'quv boshqaruv tizimi",
+  "short_name": "Cashiercrm",
+  "description": "O'quv jarayoni kuzatuv tizimi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1117",
+  "theme_color": "#12b97a",
+  "lang": "uz",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
