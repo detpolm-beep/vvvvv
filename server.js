@@ -450,12 +450,14 @@ function startTelegramBot() {
           const menuKeyboard = {
             keyboard: [
               [{ text: "📊 Ballni ko'rish" }, { text: "📅 Davomat" }],
-              [{ text: "📝 Imtihon natijalari" }, { text: "💳 To'lov holati" }]
+              [{ text: "📝 Imtihon natijalari" }, { text: "💳 To'lov holati" }],
+              [{ text: "👥 Guruhlarim" }, { text: "📩 Habarlar & Takliflar" }],
+              [{ text: "🏆 Yutuqlar & Streak" }]
             ],
             resize_keyboard: true
           };
 
-          if (["📊 Ballni ko'rish", "📅 Davomat", "📝 Imtihon natijalari", "💳 To'lov holati"].includes(text)) {
+          if (["📊 Ballni ko'rish", "📅 Davomat", "📝 Imtihon natijalari", "💳 To'lov holati", "👥 Guruhlarim", "📩 Habarlar & Takliflar", "🏆 Yutuqlar & Streak"].includes(text)) {
             const links = await getKvJson('csh_tg_links', {});
             const students = await getKvJson('csh_students', []);
             const linkedSid = Object.keys(links).reverse().find(sid => Array.isArray(links[sid]) && links[sid].includes(chatId) && students.some(s => s.id === sid));
@@ -483,6 +485,49 @@ function startTelegramBot() {
               const ex = (await getKvJson('csh_exam_results', [])).filter(r => r.studentId === st.id);
               const list = ex.slice(-5).reverse().map(r => `• ${r.examTitle}: <b>${r.score} ball</b>`).join('\n');
               await tgApi('sendMessage', { chat_id: chatId, text: `📝 <b>Imtihon natijalari</b>\n${list || 'Hali natijalar yo\'q'}`, parse_mode: 'HTML', reply_markup: menuKeyboard });
+            } else if (text === "👥 Guruhlarim") {
+              const allGroups = await getKvJson('csh_groups', []);
+              const teachers = await getKvJson('csh_teachers', []);
+              const joinedIds = Array.isArray(st.groupIds) ? [...st.groupIds] : [];
+              if (st.groupId && !joinedIds.includes(st.groupId)) joinedIds.push(st.groupId);
+              const myGroups = allGroups.filter(g => joinedIds.includes(g.id));
+              if (!myGroups.length) {
+                await tgApi('sendMessage', { chat_id: chatId, text: "👥 Siz hali birorta guruhga qo'shilmagansiz.", reply_markup: menuKeyboard });
+              } else {
+                const lines = myGroups.map(g => {
+                  const tc = teachers.find(t => t.id === g.teacherId);
+                  const gScore = Array.isArray(st.entries)
+                    ? st.entries.filter(e => e.groupId === g.id).reduce((s, e) => s + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0)
+                    : 0;
+                  return `• <b>${g.name}</b> (Ustoz: ${tc ? tc.name : 'Ustoz'}) — <b>${gScore >= 0 ? '+' : ''}${gScore} ball</b>`;
+                }).join('\n');
+                await tgApi('sendMessage', { chat_id: chatId, text: `👥 <b>Mening Guruhlarim:</b>\n${lines}`, parse_mode: 'HTML', reply_markup: menuKeyboard });
+              }
+            } else if (text === "📩 Habarlar & Takliflar") {
+              const invites = (await getKvJson('csh_group_invites', [])).filter(i => i.studentId === st.id && i.status === 'pending');
+              const notifs = (await getKvJson('csh_notifications', [])).filter(n => n.toId === st.id).slice(0, 5);
+              let out = '';
+              if (invites.length) {
+                out += `🔔 <b>Guruh takliflari (${invites.length}):</b>\n` + invites.map(i => `• "${i.groupName}" (Ustoz: ${i.teacherName}) — saytdan qabul qiling`).join('\n') + '\n\n';
+              }
+              if (notifs.length) {
+                out += `📩 <b>So'nggi habarlar:</b>\n` + notifs.map(n => `• ${n.reason || 'Xabar'}`).join('\n');
+              }
+              await tgApi('sendMessage', { chat_id: chatId, text: out || '📭 Yangi habarlar va takliflar yo\'q.', parse_mode: 'HTML', reply_markup: menuKeyboard });
+            } else if (text === "🏆 Yutuqlar & Streak") {
+              const totalScore = Array.isArray(st.entries)
+                ? st.entries.reduce((sum, e) => sum + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0)
+                : (st.score || 0);
+              const badges = [];
+              if (totalScore >= 10) badges.push("🌱 Boshlang'ich (10+ ball)");
+              if (totalScore >= 50) badges.push("🔥 Faol (50+ ball)");
+              if (totalScore >= 100) badges.push("👑 Super O'quvchi (100+)");
+              await tgApi('sendMessage', {
+                chat_id: chatId,
+                text: `🏆 <b>Yutuqlar & Streak</b>\n🔥 Kunlik streak: <b>${st.streak || 0} kun</b>\n\n${badges.length ? badges.join('\n') : 'Hali yutuqlar yo\'q'}`,
+                parse_mode: 'HTML',
+                reply_markup: menuKeyboard
+              });
             } else if (text === "💳 To'lov holati") {
               const payments = await getKvJson('csh_payments', {});
               const d = new Date();
