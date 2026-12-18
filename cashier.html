@@ -242,6 +242,10 @@ img {
 .teacher-main-wrap {
   max-width:1200px; margin:0 auto; padding:28px 32px;
 }
+@media (max-width: 768px) {
+  .stats-row, .adm-overview-grid, .students-grid { grid-template-columns: 1fr !important; }
+  .teacher-main-wrap { margin-left: 0 !important; max-width: 100% !important; padding: 14px !important; }
+}
 @media (min-width: 900px) {
   .teacher-nav {
     position:fixed !important; top:64px !important; left:0 !important; bottom:0 !important; width:220px !important;
@@ -4502,6 +4506,10 @@ body.mobile-mode .ai-q-opts-grid, body.mobile-mode .s-quiz-options { grid-templa
 .adm-req-row.approved { border-color:rgba(34,197,94,.35); }
 body.mobile-mode .sub-plans-grid, body.mobile-mode .adm-subs-grid { grid-template-columns:1fr; }
 body.mobile-mode .sub-qr-panel { justify-content:center; }
+@media (max-width: 768px) {
+  .stats-row, .adm-overview-grid, .students-grid { grid-template-columns: 1fr !important; }
+  .teacher-main-wrap { margin-left: 0 !important; max-width: 100% !important; padding: 14px !important; }
+}
 @media (min-width: 900px) {
   #teacher-screen .teacher-topnav {
     position:fixed !important; top:64px !important; left:0 !important; bottom:0 !important; width:220px !important;
@@ -4519,9 +4527,30 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
   #teacher-screen .teacher-main-wrap {
     margin-left:232px !important; max-width:calc(100% - 248px) !important; padding:24px 28px !important;
   }
+  #admin-screen .teacher-topnav {
+    position:fixed !important; top:64px !important; left:0 !important; bottom:0 !important; width:275px !important;
+    flex-direction:column !important; align-items:stretch !important; justify-content:flex-start !important;
+    padding:16px 12px !important; gap:4px !important; border-bottom:none !important; border-right:1px solid var(--border) !important;
+    overflow-y:auto !important; z-index:40 !important; background:var(--bg-card) !important;
+  }
+  #admin-screen .teacher-topnav .tnav-btn {
+    justify-content:flex-start !important; width:100% !important; padding:10px 14px !important;
+    border-bottom:none !important; border-left:3px solid transparent !important; border-radius:10px !important;
+    white-space:nowrap !important; text-align:left !important;
+  }
+  #admin-screen .teacher-topnav .tnav-btn.active {
+    background:rgba(18,185,122,.12) !important; border-left-color:var(--green-light) !important;
+  }
+  #admin-screen .teacher-main-wrap {
+    margin-left:286px !important; max-width:calc(100% - 302px) !important; padding:24px 28px !important;
+  }
 }
 .student-tabs { overflow-x:auto !important; flex-wrap:nowrap !important; }
 .s-tab { white-space:nowrap !important; flex-shrink:0 !important; }
+@media (max-width: 768px) {
+  .stats-row, .adm-overview-grid, .students-grid { grid-template-columns: 1fr !important; }
+  .teacher-main-wrap { margin-left: 0 !important; max-width: 100% !important; padding: 14px !important; }
+}
 @media (min-width: 900px) {
   .student-tabs-wrap {
     position:fixed !important; top:64px !important; left:0 !important; bottom:0 !important; width:220px !important;
@@ -4720,6 +4749,14 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
     <div class="nav-center" id="teacher-nav-name"></div>
     <span class="stage-badge" id="teacher-stage-badge" style="display:none"></span>
     <div style="display:flex;align-items:center;gap:10px">
+      <div id="quick-ui-controls" style="display:inline-flex;align-items:center;gap:6px;background:rgba(15,23,42,.65);border:1px solid rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;">
+        <i class="fas fa-globe" style="color:#60a5fa;font-size:.85rem;"></i>
+        <select id="app-lang-select" onchange="setAppLang(this.value)" style="background:transparent;border:none;color:#e2e8f0;font-size:.78rem;font-weight:700;cursor:pointer;outline:none;">
+          <option value="uz" style="color:#000">UZ</option>
+          <option value="ru" style="color:#000">RU</option>
+          <option value="en" style="color:#000">EN</option>
+        </select>
+      </div>
       <button type="button" class="plan-nav-btn" id="teacher-plan-badge" onclick="openSubscriptionModal()" title="Obuna rejasi">
         <i class="fas fa-bolt"></i> Tekin
       </button>
@@ -4745,6 +4782,9 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
     </button>
     <button class="tnav-btn" id="tnav-guruhlar" onclick="switchTeacherTab('guruhlar')">
       <i class="fas fa-layer-group"></i> Guruhlar
+    </button>
+    <button class="tnav-btn" id="tnav-pool" onclick="switchTeacherTab('pool')">
+      <i class="fas fa-address-book"></i> O'quvchilar to'plami
     </button>
     <button class="tnav-btn" id="tnav-reyting" onclick="switchTeacherTab('reyting')">
       <i class="fas fa-trophy"></i> Reyting
@@ -5013,6 +5053,24 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
     </div>
 
     <!-- ===== REYTING TAB ===== -->
+    <!-- ===== O'QUVCHILAR TO'PLAMI TAB ===== -->
+    <div id="tab-content-pool" style="display:none">
+      <div class="students-top-row" style="margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 class="page-title"><i class="fas fa-address-book"></i> O'quvchilar to'plami (Barcha ochilgan loginlar)</h2>
+          <p style="font-size:.82rem;color:var(--text-muted);margin-top:4px">Boshqa guruhdagi yoki tizimdagi istalgan o'quvchiga guruhga qo'shilish so'rovi yuboring.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <select id="pool-group-select" onchange="renderTeacherPoolTab()" style="padding:9px 12px;border-radius:10px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.15);font-size:.85rem;"></select>
+          <div class="search-wrap" style="margin:0">
+            <i class="fas fa-search"></i>
+            <input type="text" id="pool-student-search" placeholder="Ism yoki login..." oninput="renderTeacherPoolTab()"/>
+          </div>
+        </div>
+      </div>
+      <div id="pool-students-grid" class="students-grid"></div>
+    </div>
+
     <div id="tab-content-reyting" style="display:none">
       <div class="students-top-row" style="margin-bottom:20px">
         <h2 class="page-title"><i class="fas fa-trophy" style="color:#fbbf24"></i> O'quvchilar Reytingi</h2>
@@ -5396,6 +5454,32 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
       </div>
     </div>
 
+    <!-- ===== SO'ROVLAR TAB (TEACHER) ===== -->
+    <div id="tab-content-sorovlar" style="display:none">
+      <div class="teacher-main-wrap">
+        <div class="students-top-row">
+          <h2 class="page-title"><i class="fas fa-user-plus"></i> O'quvchilardan Olish — So'rov Tizimi</h2>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:20px">
+          <h3 style="font-size:.9rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+            <i class="fas fa-search" style="color:var(--blue-light)"></i> O'quvchi Qidirish
+          </h3>
+          <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px"><i class="fas fa-info-circle" style="color:var(--blue-light)"></i> Boshqa o'qituvchi o'quvchilarini topib, ularga so'rov yuboring. O'quvchi o'z panelida so'rovni qabul/rad qiladi.</p>
+          <div class="search-wrap" style="max-width:100%;margin-bottom:14px">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="sorov-search" placeholder="O'quvchi ismi yoki login bo'yicha qidiring..." oninput="renderSorovSearch()" style="width:100%"/>
+          </div>
+          <div id="sorov-student-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px"></div>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px">
+          <h3 style="font-size:.9rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+            <i class="fas fa-paper-plane" style="color:var(--green-main)"></i> Yuborilgan So'rovlar
+          </h3>
+          <div id="my-sorovlar-list"><p style="color:var(--text-muted);font-size:.85rem;text-align:center;padding:20px">Hali so'rov yuborilmagan</p></div>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== LESSONS TAB ===== -->
     <div id="tab-content-lessons" style="display:none">
       <div class="students-top-row">
@@ -5470,7 +5554,10 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
   <!-- Admin Sub Navigation (4 ta tab) -->
   <div class="teacher-topnav">
     <button class="tnav-btn active" id="adm-tab-overview" onclick="switchAdminTab('overview')">
-      <i class="fas fa-chart-pie"></i> Umumiy
+      <i class="fas fa-chart-pie"></i> Dashboard
+    </button>
+    <button class="tnav-btn" id="adm-tab-points" onclick="switchAdminTab('points')">
+      <i class="fas fa-bolt" style="color:#34d399"></i> Ball Qo'yish
     </button>
     <button class="tnav-btn" id="adm-tab-teachers" onclick="switchAdminTab('teachers')">
       <i class="fas fa-chalkboard-teacher"></i> O'qituvchilar
@@ -5484,6 +5571,15 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
     <button class="tnav-btn" id="adm-tab-subs" onclick="switchAdminTab('subs')">
       <i class="fas fa-crown" style="color:#fbbf24"></i> Obunalar &amp; Sozlamalar
       <span class="pay-nav-badge" id="adm-sub-req-badge" style="display:none">0</span>
+    </button>
+    <button class="tnav-btn" id="adm-tab-broadcast" onclick="switchAdminTab('broadcast')">
+      <i class="fas fa-bullhorn" style="color:#60a5fa"></i> E'lonlar
+    </button>
+    <button class="tnav-btn" id="adm-tab-logs" onclick="switchAdminTab('logs')">
+      <i class="fas fa-history" style="color:#a78bfa"></i> Jurnal
+    </button>
+    <button class="tnav-btn" id="adm-tab-users" onclick="switchAdminTab('users')">
+      <i class="fas fa-users-cog" style="color:#f472b6"></i> Foydalanuvchilar &amp; Zaxira
     </button>
   </div>
 
@@ -5515,12 +5611,155 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
         </div>
       </div>
 
+      <!-- Admin Chart & System Settings -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:24px;">
+        <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;">
+          <h4 style="font-size:.95rem;font-weight:700;margin-bottom:12px;color:#38bdf8"><i class="fas fa-chart-bar"></i> Top O'quvchilar Grafigi</h4>
+          <div id="adm-overview-chart" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+        <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;">
+          <h4 style="font-size:.95rem;font-weight:700;margin-bottom:12px;color:#fbbf24"><i class="fas fa-sliders-h"></i> Tizim Sozlamalari</h4>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input type="text" id="adm-sys-name" placeholder="Sayt nomi (CASHIER)" style="padding:8px 12px;border-radius:9px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.12);font-size:.84rem;"/>
+            <input type="text" id="adm-sys-adminlabel" placeholder="Admin yorlig'i (masalan: Admin, Direktor)" style="padding:8px 12px;border-radius:9px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.12);font-size:.84rem;"/>
+            <div style="display:flex;gap:8px;">
+              <input type="number" id="adm-sys-maxball" placeholder="Max ball (20)" style="flex:1;padding:8px 12px;border-radius:9px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.12);font-size:.84rem;"/>
+              <input type="number" id="adm-sys-coinrate" placeholder="1 coin = X ball" style="flex:1;padding:8px 12px;border-radius:9px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.12);font-size:.84rem;"/>
+            </div>
+            <button onclick="saveAdminSysSettings()" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:9px;padding:9px;font-weight:700;cursor:pointer;font-size:.84rem;">Saqlash</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Overview Quick Teachers Cards -->
       <div class="adm-section-header">
         <h3><i class="fas fa-chalkboard-teacher"></i> Ro'yxatdan o'tgan o'qituvchilar</h3>
         <span class="adm-badge" id="adm-overview-count">0 ta o'qituvchi</span>
       </div>
       <div id="adm-overview-teachers-grid" class="adm-overview-grid"></div>
+    </div>
+
+    <!-- ===== 1B. ADMIN POINTS PANEL (O'QUVCHI VA O'QITUVCHILARGA BALL QO'YISH) ===== -->
+    <div id="adm-panel-points" style="display:none">
+      <div class="students-top-row" style="margin-bottom:20px">
+        <h2 class="page-title"><i class="fas fa-bolt" style="color:#34d399"></i> Ball Boshqaruvi (O'quvchi &amp; O'qituvchilar)</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
+        <!-- O'quvchiga ball qo'yish -->
+        <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;color:#34d399"><i class="fas fa-user-graduate"></i> O'quvchiga Ball Qo'yish</h3>
+          <div class="form-group">
+            <label>O'quvchini tanlang</label>
+            <select id="adm-pt-student" style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12)"></select>
+          </div>
+          <div class="form-group">
+            <label>Ball miqdori</label>
+            <input type="number" id="adm-pt-student-amount" value="5" min="1" max="1000" style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12)"/>
+          </div>
+          <div class="form-group">
+            <label>Sabab</label>
+            <input type="text" id="adm-pt-student-reason" placeholder="Masalan: Faollik uchun..." style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12)"/>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;">
+            <button onclick="adminGivePoints('student','plus')" style="flex:1;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;"><i class="fas fa-plus"></i> Ball Qo'shish</button>
+            <button onclick="adminGivePoints('student','minus')" style="flex:1;background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:10px;padding:10px;font-weight:700;cursor:pointer;"><i class="fas fa-minus"></i> Ball Ayirish</button>
+          </div>
+        </div>
+
+        <!-- O'qituvchiga ball qo'yish -->
+        <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;color:#818cf8"><i class="fas fa-chalkboard-teacher"></i> O'qituvchiga Ball Qo'yish</h3>
+          <div class="form-group">
+            <label>O'qituvchini tanlang</label>
+            <select id="adm-pt-teacher" style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12)"></select>
+          </div>
+          <div class="form-group">
+            <label>Ball miqdori</label>
+            <input type="number" id="adm-pt-teacher-amount" value="5" min="1" max="1000" style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12)"/>
+          </div>
+          <div class="form-group">
+            <label>Sabab</label>
+            <input type="text" id="adm-pt-teacher-reason" placeholder="Masalan: Yaxshi natija uchun..." style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12)"/>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;">
+            <button onclick="adminGivePoints('teacher','plus')" style="flex:1;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;"><i class="fas fa-plus"></i> Ball Qo'shish</button>
+            <button onclick="adminGivePoints('teacher','minus')" style="flex:1;background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:10px;padding:10px;font-weight:700;cursor:pointer;"><i class="fas fa-minus"></i> Ball Ayirish</button>
+          </div>
+        </div>
+
+        <!-- O'quvchiga unvon berish -->
+        <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;color:#fbbf24"><i class="fas fa-award"></i> O'quvchiga Unvon Berish</h3>
+          <div class="form-group">
+            <label>O'quvchini tanlang</label>
+            <select id="adm-title-student" style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12)"></select>
+          </div>
+          <div class="form-group">
+            <label>Unvonni tanlang</label>
+            <select id="adm-title-select" style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12)">
+              <option value="🌟 Bilimlar Sardori">🌟 Bilimlar Sardori</option>
+              <option value="🚀 Kelajak Yetakchisi">🚀 Kelajak Yetakchisi</option>
+              <option value="🧠 Zakovat Sohibi">🧠 Zakovat Sohibi</option>
+              <option value="💎 Iste’dod Egasi">💎 Iste’dod Egasi</option>
+              <option value="🔥 Faollik Qahramoni">🔥 Faollik Qahramoni</option>
+              <option value="">❌ Unvonni olib tashlash</option>
+            </select>
+          </div>
+          <button onclick="adminGiveStudentTitle()" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;"><i class="fas fa-award"></i> Unvonni Saqlash</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 1C. ADMIN BROADCAST PANEL ===== -->
+    <div id="adm-panel-broadcast" style="display:none">
+      <div class="students-top-row" style="margin-bottom:20px">
+        <h2 class="page-title"><i class="fas fa-bullhorn" style="color:#60a5fa"></i> E'lonlar &amp; Xabar Yuborish</h2>
+      </div>
+      <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;max-width:640px;">
+        <div class="form-group">
+          <label>Kimga yuborish</label>
+          <select id="adm-bc-target" style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12)">
+            <option value="students">Barcha O'quvchilarga</option>
+            <option value="teachers">Barcha O'qituvchilarga</option>
+            <option value="all">Hammaga (O'quvchilar va O'qituvchilar)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Xabar matni</label>
+          <textarea id="adm-bc-text" rows="3" placeholder="E'lon matnini yozing..." style="width:100%;padding:10px;border-radius:10px;background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.12);resize:vertical;"></textarea>
+        </div>
+        <button onclick="sendAdminBroadcast()" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer;">
+          <i class="fas fa-paper-plane"></i> E'lonni Yuborish
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== 1D. ADMIN AUDIT LOGS PANEL ===== -->
+    <div id="adm-panel-logs" style="display:none">
+      <div class="students-top-row" style="margin-bottom:20px">
+        <h2 class="page-title"><i class="fas fa-history" style="color:#a78bfa"></i> Tizim Faollik Jurnali</h2>
+      </div>
+      <div id="adm-logs-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- ===== 1E. ADMIN USERS & BACKUP PANEL ===== -->
+    <div id="adm-panel-users" style="display:none">
+      <div class="students-top-row" style="margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+        <h2 class="page-title"><i class="fas fa-users-cog" style="color:#f472b6"></i> Foydalanuvchilar &amp; Zaxira</h2>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div style="position:relative;display:flex;align-items:center;">
+            <i class="fas fa-search" style="position:absolute;left:12px;color:var(--text-muted);pointer-events:none;font-size:.85rem;"></i>
+            <input type="text" id="adm-users-search" placeholder="Ism yoki login..." oninput="renderAdminUsersPanel()" style="padding:10px 14px 10px 36px;border-radius:10px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.15);font-size:.85rem;outline:none;"/>
+          </div>
+          <button onclick="exportAdminBackup()" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.84rem;cursor:pointer;">
+            <i class="fas fa-download"></i> Zaxira Yuklab Olish (JSON)
+          </button>
+          <button onclick="exportAdminCSV()" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.84rem;cursor:pointer;">
+            <i class="fas fa-file-excel"></i> Excel (CSV)
+          </button>
+        </div>
+      </div>
+      <div id="adm-users-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;"></div>
     </div>
 
     <!-- ===== 2. TEACHERS & GROUPS MENU VIEW ===== -->
@@ -5835,6 +6074,39 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
   </div>
 </div>
 
+    <!-- ===== SO'ROVLAR TAB (TEACHER) ===== -->
+    <div id="tab-content-sorovlar" style="display:none">
+      <div class="teacher-main-wrap">
+        <div class="students-top-row">
+          <h2 class="page-title"><i class="fas fa-user-plus"></i> O'quvchilardan Olish — So'rov Tizimi</h2>
+        </div>
+
+        <!-- Qidirish bo'limi -->
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:20px">
+          <h3 style="font-size:.9rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+            <i class="fas fa-search" style="color:var(--blue-light)"></i> O'quvchi Qidirish
+          </h3>
+          <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px">
+            <i class="fas fa-info-circle" style="color:var(--blue-light)"></i>
+            Boshqa o'qituvchi o'quvchilarini topib, ularga so'rov yuboring. O'quvchi o'z panelida so'rovni qabul qiladi.
+          </p>
+          <div class="search-wrap" style="max-width:100%;margin-bottom:14px">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="sorov-search" placeholder="O'quvchi ismi yoki login bo'yicha qidiring..." oninput="renderSorovSearch()" style="width:100%"/>
+          </div>
+          <div id="sorov-student-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px"></div>
+        </div>
+
+        <!-- Yuborilgan so'rovlar -->
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px">
+          <h3 style="font-size:.9rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+            <i class="fas fa-paper-plane" style="color:var(--green-main)"></i> Yuborilgan So'rovlar
+          </h3>
+          <div id="my-sorovlar-list"></div>
+        </div>
+      </div>
+    </div>
+
 <!-- ==================== STUDENT SCREEN ==================== -->
 <div id="student-screen" class="screen">
 
@@ -5941,12 +6213,72 @@ body.mobile-mode .sub-qr-panel { justify-content:center; }
         <button class="s-tab" id="stab-profile" onclick="switchStudentTab('profile');if(typeof renderStudentProfileTab==='function')renderStudentProfileTab();">
           <i class="fas fa-id-card"></i> Profil &amp; ID
         </button>
+        <button class="s-tab" id="stab-groups" onclick="switchStudentTab('groups')">
+          <i class="fas fa-layer-group"></i> Guruhlar
+        </button>
+        <button class="s-tab" id="stab-messages" onclick="switchStudentTab('messages')">
+          <i class="fas fa-envelope"></i> Habarlar
+          <span class="pay-nav-badge" id="s-msg-badge" style="display:none">0</span>
+        </button>
+        <button class="s-tab" id="stab-ustoz" onclick="switchStudentTab('ustoz')">
+          <i class="fas fa-chalkboard-teacher"></i> Ustoz &amp; Guruh
+          <span class="pay-nav-badge" id="s-sorov-badge" style="display:none">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- GROUPS tab -->
+    <div id="s-tab-groups" class="student-tab-content">
+      <div class="container">
+        <h3 class="section-title"><i class="fas fa-layer-group"></i> Mening Guruhlarim</h3>
+        <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:16px">Har bir guruhdagi balingiz alohida hisoblanadi.</p>
+        <div id="s-groups-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;"></div>
+        <div style="margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
+          <!-- Guruh Chat -->
+          <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;">
+            <h4 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:#60a5fa"><i class="fas fa-comments"></i> Guruh Chat</h4>
+            <select id="s-chat-group-sel" onchange="renderStudentGroupChat()" style="width:100%;padding:8px 10px;border-radius:9px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.12);margin-bottom:10px;font-size:.84rem;"></select>
+            <div id="s-chat-messages" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding-right:4px;"></div>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="s-chat-input" placeholder="Xabar yozing..." style="flex:1;padding:9px 12px;border-radius:9px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.12);font-size:.84rem;"/>
+              <button onclick="sendStudentGroupChat()" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;"><i class="fas fa-paper-plane"></i></button>
+            </div>
+          </div>
+          <!-- Uyga vazifa yuklash -->
+          <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;">
+            <h4 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:#34d399"><i class="fas fa-book"></i> Uyga Vazifa Topshirish</h4>
+            <input type="text" id="s-hw-title" placeholder="Vazifa mavzusi..." style="width:100%;padding:9px 12px;border-radius:9px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.12);font-size:.84rem;margin-bottom:8px;"/>
+            <input type="text" id="s-hw-note" placeholder="Javob yoki havola..." style="width:100%;padding:9px 12px;border-radius:9px;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.12);font-size:.84rem;margin-bottom:10px;"/>
+            <button onclick="submitStudentHomework()" style="width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:9px;padding:9px;font-weight:700;cursor:pointer;font-size:.85rem;"><i class="fas fa-upload"></i> Vazifani Yuborish</button>
+            <div id="s-hw-list" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:130px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGES tab -->
+    <div id="s-tab-messages" class="student-tab-content">
+      <div class="container">
+        <h3 class="section-title"><i class="fas fa-envelope"></i> Habarlar va Takliflar</h3>
+        <div id="s-messages-invites" style="margin-bottom:22px;"></div>
+        <h4 style="font-size:.92rem;font-weight:700;margin-bottom:10px;color:var(--text-muted)"><i class="fas fa-bell"></i> So'nggi xabarlar</h4>
+        <div id="s-messages-list"></div>
+      </div>
+    </div>
+
+    <!-- USTOZ & GURUH tab -->
+    <div id="s-tab-ustoz" class="student-tab-content">
+      <div class="container">
+        <h3 class="section-title"><i class="fas fa-chalkboard-teacher"></i> Ustoz &amp; Guruh</h3>
+        <div id="s-ustoz-content"></div>
       </div>
     </div>
 
     <!-- HISTORY tab -->
     <div id="s-tab-history" class="student-tab-content active">
       <div class="container">
+        <!-- Kunlik Bonus & Yutuqlar -->
+        <div id="s-daily-badges-wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:20px;"></div>
         <!-- Sinf reytingi -->
         <div class="s-reyting-card" id="s-reyting-card">
           <div class="s-reyting-title"><i class="fas fa-trophy"></i> Sinf Reytingi</div>
@@ -7097,13 +7429,182 @@ function renderTeacherDashboard() {
   if (selectedStudentId) renderStudentDetail(selectedStudentId);
 }
 
+function renderTeacherPoolTab() {
+  const sel = document.getElementById('pool-group-select');
+  const grid = document.getElementById('pool-students-grid');
+  if (!sel || !grid) return;
+  const myGroups = getMyGroups();
+  const prevVal = sel.value;
+  if (!myGroups.length) {
+    sel.innerHTML = '<option value="">Avval guruh yarating</option>';
+    grid.innerHTML = `<div class="empty-main" style="grid-column:1/-1"><i class="fas fa-layer-group"></i><p>Sizda hali guruh yo'q</p><span>Avval "Guruhlar" bo'limidan guruh yarating.</span></div>`;
+    return;
+  }
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prevVal && myGroups.some(g => g.id === prevVal)) sel.value = prevVal;
+  const targetGroupId = sel.value;
+
+  const q = (document.getElementById('pool-student-search')?.value || '').trim().toLowerCase();
+  let allStudents = DB.get(KEY_STUDENTS, []);
+  if (q) {
+    allStudents = allStudents.filter(s => (s.name && s.name.toLowerCase().includes(q)) || (s.login && s.login.toLowerCase().includes(q)));
+  }
+  if (!allStudents.length) {
+    grid.innerHTML = `<div class="empty-main" style="grid-column:1/-1"><i class="fas fa-users"></i><p>O'quvchilar topilmadi</p></div>`;
+    return;
+  }
+  const invites = DB.get(KEY_GROUP_INVITES, []);
+  grid.innerHTML = allStudents.map(s => {
+    const inGroup = s.groupId === targetGroupId || (Array.isArray(s.groupIds) && s.groupIds.includes(targetGroupId));
+    const isPending = invites.some(inv => inv.groupId === targetGroupId && inv.studentId === s.id && inv.status === 'pending');
+    let btnHtml = `<button onclick="sendGroupInviteFromPool('${s.id}')" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;border-radius:9px;padding:8px 10px;font-weight:700;font-size:.8rem;cursor:pointer;"><i class="fas fa-paper-plane"></i> So'rov yuborish</button>`;
+    if (inGroup) {
+      btnHtml = `<div style="margin-top:8px;text-align:center;padding:7px;border-radius:9px;background:rgba(16,185,129,.15);color:#34d399;font-size:.78rem;font-weight:700;"><i class="fas fa-check-circle"></i> Guruhda bor</div>`;
+    } else if (isPending) {
+      btnHtml = `<div style="margin-top:8px;text-align:center;padding:7px;border-radius:9px;background:rgba(251,191,36,.15);color:#fde68a;font-size:.78rem;font-weight:700;"><i class="fas fa-clock"></i> Taklif yuborilgan</div>`;
+    }
+    return `<div class="student-card" style="cursor:default;">
+      <div class="sc-top">
+        <div class="sc-avatar ${s.photo ? 'has-photo' : ''}">${s.photo ? `<img src="${esc(s.photo)}" class="avatar-img" />` : (s.name || '?').charAt(0).toUpperCase()}</div>
+        <div class="sc-info">
+          <div class="sc-name">${esc(s.name)}</div>
+          <div style="font-size:.75rem;color:var(--text-muted)"><i class="fas fa-key"></i> ${esc(s.login || s.code || '-')}</div>
+        </div>
+      </div>
+      ${btnHtml}
+    </div>`;
+  }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
+}
+
+function sendGroupInviteFromPool(studentId) {
+  const sel = document.getElementById('pool-group-select');
+  const targetGroupId = sel ? sel.value : '';
+  if (!targetGroupId) { toast('Guruhni tanlang!', 'error'); return; }
+  const students = DB.get(KEY_STUDENTS, []);
+  const st = students.find(s => s.id === studentId);
+  if (!st) return;
+  const group = getMyGroups().find(g => g.id === targetGroupId);
+  const groupName = group ? group.name : 'Guruh';
+  const teacher = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
+  const teacherName = teacher ? teacher.name : "O'qituvchi";
+
+  const invites = DB.get(KEY_GROUP_INVITES, []);
+  if (invites.some(inv => inv.groupId === targetGroupId && inv.studentId === studentId && inv.status === 'pending')) {
+    toast(`${st.name}ga taklif allaqachon yuborilgan!`, 'info');
+    return;
+  }
+  invites.unshift({
+    id: uid(),
+    groupId: targetGroupId,
+    groupName,
+    teacherId: currentTeacherId,
+    teacherName,
+    studentId: st.id,
+    studentName: st.name,
+    status: 'pending',
+    date: new Date().toISOString()
+  });
+  DB.set(KEY_GROUP_INVITES, invites);
+
+  const notifs = DB.get(KEY_NOTIFICATIONS, []);
+  notifs.unshift({
+    id: uid(),
+    teacherId: currentTeacherId,
+    fromId: currentTeacherId,
+    fromName: teacherName,
+    fromRole: 'teacher',
+    toId: st.id,
+    toName: st.name,
+    amount: 0,
+    type: 'info',
+    reason: `Sizga "${groupName}" guruhiga qo'shilish taklifi berildi`,
+    date: new Date().toISOString(),
+    read: false
+  });
+  DB.set(KEY_NOTIFICATIONS, notifs);
+
+  toast(`${st.name}ga "${groupName}" guruhiga taklif yuborildi!`, 'plus');
+  renderTeacherPoolTab();
+}
+
 function switchTeacherTab(tab) {
-  ['students','guruhlar','reyting','coins','lessons','offers','payments','tests','exam','pdf','attendance','schedule'].forEach(t => {
+  ['students','guruhlar','pool','reyting','coins','lessons','offers','payments','tests','exam','pdf','attendance','schedule'].forEach(t => {
     const btn = document.getElementById(`tnav-${t}`);
     const el  = document.getElementById(`tab-content-${t}`);
     if (btn) btn.classList.toggle('active', t===tab);
     if (el)  el.style.display = t===tab ? 'block' : 'none';
   });
+  if (tab==='pool')       renderTeacherPoolTab();
   if (tab==='exam')       renderTeacherExamTab();
   if (tab==='pdf')        renderTeacherPdfTab();
   if (tab==='attendance') renderTeacherAttendanceTab();
@@ -7327,6 +7828,76 @@ function renderStudentsGrid() {
         </div>
       </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 // --- Select student ---
@@ -7579,6 +8150,16 @@ function deleteEntry(entryId) {
 //  GURUHLAR
 // ============================================================
 const KEY_GROUPS = 'csh_groups'; // [{id, name, teacherId}]
+const KEY_GROUP_INVITES = 'csh_group_invites'; // [{id, groupId, groupName, teacherId, teacherName, studentId, studentName, status, date}]
+const KEY_GROUP_CHAT = 'csh_group_chat'; // [{id, groupId, senderName, senderRole, text, date}]
+const KEY_HOMEWORK = 'csh_homework'; // [{id, studentId, studentName, groupId, title, note, status, score, date}]
+const KEY_SYS_SETTINGS = 'csh_sys_settings'; // {siteName, maxBall, coinRate}
+function calcGroupScore(st, groupId) {
+  if (!st || !Array.isArray(st.entries)) return 0;
+  return st.entries
+    .filter(e => e.groupId === groupId)
+    .reduce((sum, e) => sum + (e.type === 'plus' ? (Number(e.amount)||0) : -(Number(e.amount)||0)), 0);
+}
 let currentGroupId       = null;
 let groupSelectedStudent = null;  // guruh ichida tanlangan o'quvchi
 let groupReasonId        = null;
@@ -7684,6 +8265,76 @@ function renderGroupsGrid() {
   }).join('');
 }
 
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
+}
+
 function openGroupDetail(groupId) {
   currentGroupId       = groupId;
   groupSelectedStudent = null;
@@ -7730,7 +8381,7 @@ function renderGroupDetail() {
 
 function renderGroupStudentsGrid() {
   const query   = (document.getElementById('gd-student-search')?.value || '').trim().toLowerCase();
-  let   members = getMyStudents().filter(s => s.groupId === currentGroupId);
+  let   members = DB.get(KEY_STUDENTS, []).filter(s => s.groupId === currentGroupId || (Array.isArray(s.groupIds) && s.groupIds.includes(currentGroupId)));
   const grid    = document.getElementById('gd-students-grid');
 
   // Faqat o'quvchi tanlanmagan bo'lsa panelni yashir
@@ -7762,7 +8413,7 @@ function renderGroupStudentsGrid() {
   }
 
   grid.innerHTML = members.map(s => {
-    const sc     = calcScore(s.entries);
+    const sc     = calcGroupScore(s, currentGroupId);
     const scCls  = sc > 0 ? 'pos' : sc < 0 ? 'neg' : 'zero';
     const selCls = groupSelectedStudent === s.id ? 'selected' : '';
     const badge  = s.isCashier
@@ -7783,6 +8434,76 @@ function renderGroupStudentsGrid() {
         </div>
       </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 // Guruh ichida o'quvchi tanlash → ball berish paneli
@@ -7912,15 +8633,17 @@ function addGroupEntry(type) {
   if (!st) return;
   const currentTeacher = DB.get(KEY_TEACHERS,[]).find(t => t.id === currentTeacherId);
   const teacherName = currentTeacher ? currentTeacher.name : "O'qituvchi";
-  st.entries.unshift({ id: uid(), reason, amount, type, date: new Date().toISOString(), givenBy:currentTeacherId, givenByName:teacherName, role:'teacher' });
+  st.entries.unshift({ id: uid(), reason, amount, type, groupId: currentGroupId, date: new Date().toISOString(), givenBy:currentTeacherId, givenByName:teacherName, role:'teacher' });
+  st.groupScores = st.groupScores || {};
+  st.groupScores[currentGroupId] = calcGroupScore(st, currentGroupId);
   DB.set(KEY_STUDENTS, students);
 
   document.getElementById('gd-entry-reason').value = '';
   document.getElementById('gd-entry-amount').value = '1';
   groupReasonId = null;
 
-  const sc = calcScore(DB.get(KEY_STUDENTS,[]).find(s=>s.id===groupSelectedStudent)?.entries||[]);
-  document.getElementById('gd-entry-score').textContent = `${sc>=0?'+':''}${sc} ball`;
+  const sc = calcGroupScore(st, currentGroupId);
+  document.getElementById('gd-entry-score').textContent = `${sc>=0?'+':''}${sc} ball (guruh)`;
 
   toast(`${type==='plus'?'+':'-'}${amount} ball — ${reason}`, type, { amount, sign: type==='plus'?'+':'-', giver: teacherName, reason });
   renderGroupStudentsGrid();
@@ -8002,6 +8725,76 @@ function filterAtgStudents() {
         <span style="color:var(--green-main);font-size:.8rem;font-weight:700">+ Guruhga Qo'shish</span>
       </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 function closeAddToGroupModal() {
@@ -8123,7 +8916,7 @@ function addStudentToGroup(studentId) {
   const students = DB.get(KEY_STUDENTS, []);
   const teacher  = DB.get(KEY_TEACHERS, []).find(t => t.id === currentTeacherId);
   const limits   = getPlanLimits(getTeacherPlan(teacher));
-  const groupCount = students.filter(s => s.teacherId === currentTeacherId && s.groupId === currentGroupId).length;
+  const groupCount = students.filter(s => s.teacherId === currentTeacherId && (s.groupId === currentGroupId || (Array.isArray(s.groupIds) && s.groupIds.includes(currentGroupId)))).length;
   if (groupCount >= limits.maxStudentsPerGroup) {
     toast(`Bu guruhda maksimal ${limits.maxStudentsPerGroup} ta o'quvchi limiti to'ldi! (${limits.name})`, 'error');
     closeAddToGroupModal();
@@ -8132,18 +8925,31 @@ function addStudentToGroup(studentId) {
   }
   const st = students.find(s => s.id === studentId);
   if (!st) return;
-  // Boshqa guruhda bo'lsa o'tkazmaslik
-  if (st.groupId && st.groupId !== currentGroupId) {
-    toast(`${st.name} allaqachon boshqa guruhda!`, 'error'); return;
+  if (st.groupId === currentGroupId || (Array.isArray(st.groupIds) && st.groupIds.includes(currentGroupId))) {
+    toast(`${st.name} allaqachon bu guruhda!`, 'error'); return;
   }
-  st.groupId = currentGroupId;
-  DB.set(KEY_STUDENTS, students);
+  const invites = DB.get(KEY_GROUP_INVITES, []);
+  const existing = invites.find(inv => inv.groupId === currentGroupId && inv.studentId === studentId && inv.status === 'pending');
+  if (existing) {
+    toast(`${st.name}ga taklif allaqachon yuborilgan!`, 'info');
+    closeAddToGroupModal();
+    return;
+  }
+  const group = getMyGroups().find(g => g.id === currentGroupId);
+  invites.unshift({
+    id: uid(),
+    groupId: currentGroupId,
+    groupName: group ? group.name : 'Guruh',
+    teacherId: currentTeacherId,
+    teacherName: teacher ? teacher.name : "O'qituvchi",
+    studentId: st.id,
+    studentName: st.name,
+    status: 'pending',
+    date: new Date().toISOString()
+  });
+  DB.set(KEY_GROUP_INVITES, invites);
   closeAddToGroupModal();
-  toast(`${st.name} guruhga qo'shildi`, 'info');
-  renderGroupDetail();
-  renderGroupStudentsGrid();
-  renderGroupsGrid();
-  renderTeacherDashboard();
+  toast(`${st.name}ga guruhga qo'shilish so'rovi yuborildi!`, 'info');
 }
 
 function removeStudentFromGroup(e, studentId) {
@@ -8283,6 +9089,76 @@ function renderFullReyting() {
         <div class="rt-score ${scCls}">${sc>=0?'+':''}${sc}</div>
       </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 function selectStudentFromReyting(id) {
@@ -8553,13 +9429,351 @@ function renderStudentReyting(me, ranked) {
     }).join('') + `</div>`;
 }
 
+function claimDailyBonus() {
+  const students = DB.get(KEY_STUDENTS, []);
+  const st = students.find(s => s.login === currentStudentCode || s.code === currentStudentCode);
+  if (!st) return;
+  const today = new Date().toISOString().slice(0, 10);
+  if (st.lastDailyBonus === today) {
+    toast('Bugungi kunlik bonusni allaqachon olgansiz!', 'info');
+    return;
+  }
+  st.lastDailyBonus = today;
+  st.streak = (st.streak || 0) + 1;
+  st.entries = st.entries || [];
+  st.entries.unshift({
+    id: uid(),
+    reason: `Kunlik kirish bonusi (${st.streak}-kun)`,
+    amount: 5,
+    type: 'plus',
+    date: new Date().toISOString(),
+    givenBy: 'system',
+    givenByName: 'Tizim',
+    role: 'system'
+  });
+  DB.set(KEY_STUDENTS, students);
+  toast('+5 ball kunlik bonus olindi!', 'plus');
+  renderStudentDailyAndBadges();
+  if (typeof renderStudentDashboard === 'function') renderStudentDashboard();
+}
+
+function renderStudentDailyAndBadges() {
+  const wrap = document.getElementById('s-daily-badges-wrap');
+  const st = getCurrentStudentObj();
+  if (!wrap || !st) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const claimed = st.lastDailyBonus === today;
+  const score = calcScore(st.entries || []);
+  const joinedCount = (Array.isArray(st.groupIds) ? st.groupIds.length : (st.groupId ? 1 : 0));
+
+  const badges = [];
+  if (st.adminTitle) badges.push({ icon: 'fa-award', title: st.adminTitle, color: '#fbbf24' });
+  if (score >= 10) badges.push({ icon: 'fa-seedling', title: 'Boshlang\'ich (10+ ball)', color: '#34d399' });
+  if (score >= 50) badges.push({ icon: 'fa-fire', title: 'Faol (50+ ball)', color: '#fbbf24' });
+  if (score >= 100) badges.push({ icon: 'fa-crown', title: 'Super O\'quvchi (100+)', color: '#a78bfa' });
+  if (joinedCount >= 1) badges.push({ icon: 'fa-layer-group', title: 'Guruh a\'zosi', color: '#60a5fa' });
+
+  wrap.innerHTML = `
+    <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-weight:700;color:#f1f5f9;font-size:.95rem"><i class="fas fa-gift" style="color:#fbbf24;margin-right:6px"></i>Kunlik Bonus</div>
+        <div style="font-size:.78rem;color:var(--text-muted);margin-top:3px">Streak: <strong>${st.streak || 0} kun</strong></div>
+      </div>
+      <button onclick="claimDailyBonus()" ${claimed ? 'disabled' : ''} style="padding:8px 14px;border-radius:9px;border:none;font-weight:700;font-size:.82rem;cursor:${claimed?'default':'pointer'};background:${claimed?'rgba(255,255,255,.08)':'linear-gradient(135deg,#10b981,#059669)'};color:${claimed?'#94a3b8':'#fff'};">
+        ${claimed ? 'Olingan ✓' : '+5 ball olish'}
+      </button>
+    </div>
+    <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;">
+      <div style="font-weight:700;color:#f1f5f9;font-size:.95rem;margin-bottom:8px;"><i class="fas fa-medal" style="color:#a78bfa;margin-right:6px"></i>Yutuqlarim</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${badges.length ? badges.map(b => `<span style="font-size:.75rem;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:${b.color};"><i class="fas ${b.icon}" style="margin-right:4px"></i>${b.title}</span>`).join('') : '<span style="font-size:.78rem;color:var(--text-muted)">Hali yutuqlar yo\'q</span>'}
+      </div>
+    </div>
+  `;
+}
+
+function getCurrentStudentObj() {
+  const students = DB.get(KEY_STUDENTS, []);
+  return students.find(s => s.login === currentStudentCode || s.code === currentStudentCode) || null;
+}
+
+function updateStudentMessagesBadge(st) {
+  if (!st) st = getCurrentStudentObj();
+  if (!st) return;
+  const invites = DB.get(KEY_GROUP_INVITES, []).filter(i => i.studentId === st.id && i.status === 'pending');
+  const notifs = DB.get(KEY_NOTIFICATIONS, []).filter(n => n.toId === st.id && !n.read);
+  const total = invites.length + notifs.length;
+  const badge = document.getElementById('s-msg-badge');
+  if (badge) {
+    badge.style.display = total > 0 ? 'inline-flex' : 'none';
+    badge.textContent = total;
+  }
+}
+
+function renderStudentGroupsTab() {
+  const st = getCurrentStudentObj();
+  const wrap = document.getElementById('s-groups-list');
+  if (!st || !wrap) return;
+  const allGroups = DB.get(KEY_GROUPS, []);
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const joinedIds = Array.isArray(st.groupIds) ? [...st.groupIds] : [];
+  if (st.groupId && !joinedIds.includes(st.groupId)) joinedIds.push(st.groupId);
+
+  const myGroups = allGroups.filter(g => joinedIds.includes(g.id));
+  if (!myGroups.length) {
+    wrap.innerHTML = `<div class="empty-main" style="grid-column:1/-1;padding:36px 20px">
+      <i class="fas fa-layer-group"></i>
+      <p>Siz hali birorta guruhga qo'shilmagansiz</p>
+      <span>O'qituvchi yuborgan takliflarni "Habarlar" bo'limidan qabul qilishingiz mumkin.</span>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML = myGroups.map(g => {
+    const t = teachers.find(tc => tc.id === g.teacherId);
+    const gScore = calcGroupScore(st, g.id);
+    const cls = gScore >= 0 ? 'color:var(--green-light)' : 'color:#f87171';
+    return `<div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-weight:700;font-size:1rem;color:#f1f5f9"><i class="fas fa-layer-group" style="color:var(--blue-light);margin-right:6px"></i>${esc(g.name)}</div>
+        <span style="font-size:.85rem;font-weight:800;${cls};background:rgba(255,255,255,.06);padding:4px 10px;border-radius:999px">${gScore >= 0 ? '+' : ''}${gScore} ball</span>
+      </div>
+      <div style="font-size:.8rem;color:var(--text-muted)"><i class="fas fa-chalkboard-teacher" style="margin-right:5px"></i>O'qituvchi: <strong style="color:#e2e8f0">${esc(t ? t.name : 'Ustoz')}</strong></div>
+    </div>`;
+  }).join('');
+  renderStudentGroupChatInit(myGroups);
+  renderStudentHomeworkList();
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
+}
+
+function renderStudentMessagesTab() {
+  const st = getCurrentStudentObj();
+  const invWrap = document.getElementById('s-messages-invites');
+  const msgWrap = document.getElementById('s-messages-list');
+  if (!st || !invWrap || !msgWrap) return;
+
+  const invites = DB.get(KEY_GROUP_INVITES, []).filter(i => i.studentId === st.id);
+  const pending = invites.filter(i => i.status === 'pending');
+
+  if (!pending.length) {
+    invWrap.innerHTML = `<div style="background:rgba(30,41,59,.45);border:1px dashed rgba(255,255,255,.1);border-radius:12px;padding:16px;text-align:center;color:var(--text-muted);font-size:.85rem;">
+      <i class="fas fa-inbox" style="margin-right:6px"></i> Hozircha yangi guruh takliflari yo'q
+    </div>`;
+  } else {
+    invWrap.innerHTML = pending.map(inv => `
+      <div style="background:rgba(30,58,138,.28);border:1px solid rgba(96,165,250,.35);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="font-weight:700;font-size:.95rem;color:#f1f5f9">
+            <i class="fas fa-user-plus" style="color:#60a5fa;margin-right:6px"></i>
+            "${esc(inv.groupName)}" guruhiga taklif
+          </div>
+          <div style="font-size:.8rem;color:var(--text-muted);margin-top:3px">
+            O'qituvchi: <strong>${esc(inv.teacherName)}</strong> · ${new Date(inv.date).toLocaleDateString('uz-UZ')}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="respondGroupInvite('${inv.id}', true)" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:9px;padding:8px 14px;font-weight:700;font-size:.82rem;cursor:pointer;">
+            <i class="fas fa-check"></i> Qabul qilish
+          </button>
+          <button onclick="respondGroupInvite('${inv.id}', false)" style="background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:9px;padding:8px 14px;font-weight:700;font-size:.82rem;cursor:pointer;">
+            <i class="fas fa-times"></i> Rad etish
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const notifs = DB.get(KEY_NOTIFICATIONS, []).filter(n => n.toId === st.id).slice(0, 30);
+  if (!notifs.length) {
+    msgWrap.innerHTML = `<div style="color:var(--text-muted);font-size:.84rem;padding:12px 0;">Habarlar tarixi bo'sh.</div>`;
+  } else {
+    msgWrap.innerHTML = notifs.map(n => `
+      <div style="background:rgba(30,41,59,.6);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:11px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="font-size:.85rem;color:#e2e8f0;font-weight:600">${esc(n.reason || 'Xabar')}</div>
+          <div style="font-size:.75rem;color:var(--text-muted)">${esc(n.fromName || '')} · ${new Date(n.date).toLocaleString('uz-UZ')}</div>
+        </div>
+        ${n.amount ? `<span style="font-weight:800;font-size:.85rem;color:${n.type==='minus'?'#f87171':'#34d399'}">${n.type==='minus'?'-':'+'}${n.amount}</span>` : ''}
+      </div>
+    `).join('');
+  }
+  updateStudentMessagesBadge(st);
+}
+
+function respondGroupInvite(inviteId, accept) {
+  const invites = DB.get(KEY_GROUP_INVITES, []);
+  const inv = invites.find(i => i.id === inviteId);
+  if (!inv || inv.status !== 'pending') return;
+  inv.status = accept ? 'accepted' : 'rejected';
+  DB.set(KEY_GROUP_INVITES, invites);
+
+  if (accept) {
+    const students = DB.get(KEY_STUDENTS, []);
+    const st = students.find(s => s.id === inv.studentId);
+    if (st) {
+      st.groupIds = Array.isArray(st.groupIds) ? st.groupIds : (st.groupId ? [st.groupId] : []);
+      if (!st.groupIds.includes(inv.groupId)) st.groupIds.push(inv.groupId);
+      if (!st.groupId) st.groupId = inv.groupId;
+      st.groupScores = st.groupScores || {};
+      if (st.groupScores[inv.groupId] === undefined) st.groupScores[inv.groupId] = 0;
+      DB.set(KEY_STUDENTS, students);
+    }
+    toast(`"${inv.groupName}" guruhiga qo'shildingiz!`, 'plus');
+  } else {
+    toast(`"${inv.groupName}" taklifi rad etildi.`, 'info');
+  }
+  renderStudentMessagesTab();
+  renderStudentGroupsTab();
+}
+
+function renderStudentUstozTab() {
+  const st = getCurrentStudentObj();
+  const wrap = document.getElementById('s-ustoz-content');
+  if (!st || !wrap) return;
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const allGroups = DB.get(KEY_GROUPS, []);
+  const myTeacher = teachers.find(t => t.id === st.teacherId);
+
+  const joinedIds = Array.isArray(st.groupIds) ? [...st.groupIds] : [];
+  if (st.groupId && !joinedIds.includes(st.groupId)) joinedIds.push(st.groupId);
+  const myGroups = allGroups.filter(g => joinedIds.includes(g.id));
+  const pendingInvites = DB.get(KEY_GROUP_INVITES, []).filter(i => i.studentId === st.id && i.status === 'pending');
+
+  const teacherIds = new Set();
+  if (st.teacherId) teacherIds.add(st.teacherId);
+  myGroups.forEach(g => { if (g.teacherId) teacherIds.add(g.teacherId); });
+  const myTeachers = teachers.filter(t => teacherIds.has(t.id));
+
+  let html = '';
+  if (myTeachers.length) {
+    html += `<h4 style="font-size:.9rem;font-weight:700;margin-bottom:10px;color:#e2e8f0"><i class="fas fa-chalkboard-teacher"></i> Mening Ustozlarim (${myTeachers.length})</h4>`;
+    html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:20px;">`;
+    html += myTeachers.map(tc => `<div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px;">
+      <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;color:#fff;flex-shrink:0;">
+        ${esc((tc.name || 'U').charAt(0).toUpperCase())}
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:1rem;color:#f1f5f9">${esc(tc.name)}</div>
+        <div style="font-size:.82rem;color:var(--text-muted)">${esc(tc.subject || tc.stage || "O'qituvchi")}</div>
+      </div>
+    </div>`).join('');
+    html += `</div>`;
+  }
+
+  if (pendingInvites.length) {
+    html += `<h4 style="font-size:.9rem;font-weight:700;margin-bottom:10px;color:#60a5fa"><i class="fas fa-envelope-open-text"></i> Guruhga takliflar (${pendingInvites.length})</h4>`;
+    html += pendingInvites.map(inv => `
+      <div style="background:rgba(30,58,138,.28);border:1px solid rgba(96,165,250,.35);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-weight:700;color:#f1f5f9">"${esc(inv.groupName)}" guruhiga taklif</div>
+          <div style="font-size:.8rem;color:var(--text-muted)">Ustoz: ${esc(inv.teacherName)}</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="respondGroupInvite('${inv.id}', true);renderStudentUstozTab();" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;font-size:.8rem;cursor:pointer;">Qabul qilish</button>
+          <button onclick="respondGroupInvite('${inv.id}', false);renderStudentUstozTab();" style="background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:7px 12px;font-weight:700;font-size:.8rem;cursor:pointer;">Rad etish</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  html += `<h4 style="font-size:.9rem;font-weight:700;margin:14px 0 10px;color:#e2e8f0"><i class="fas fa-layer-group"></i> Qo'shilgan guruhlarim</h4>`;
+  if (!myGroups.length) {
+    html += `<div style="color:var(--text-muted);font-size:.85rem;">Hozircha guruhga qo'shilmagansiz.</div>`;
+  } else {
+    html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;">` + myGroups.map(g => {
+      const t = teachers.find(tc => tc.id === g.teacherId);
+      const gScore = calcGroupScore(st, g.id);
+      return `<div style="background:rgba(30,41,59,.78);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px 24px;min-height:110px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <strong style="color:#f1f5f9;font-size:1.18rem;"><i class="fas fa-layer-group" style="color:var(--blue-light);margin-right:8px"></i>${esc(g.name)}</strong>
+          <span style="font-weight:800;font-size:.95rem;color:${gScore>=0?'#34d399':'#f87171'};background:rgba(255,255,255,.06);padding:6px 12px;border-radius:999px;">${gScore>=0?'+':''}${gScore} ball</span>
+        </div>
+        <div style="font-size:.88rem;color:var(--text-muted)"><i class="fas fa-chalkboard-teacher" style="margin-right:6px"></i>Ustoz: <strong style="color:#e2e8f0">${esc(t ? t.name : 'Ustoz')}</strong></div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+  wrap.innerHTML = html;
+}
+
 function switchStudentTab(tab) {
-  ['history','coins','give','lessons','offers','payment','tests','exam','pdf','attendance','schedule','profile'].forEach(t => {
+  ['history','coins','give','lessons','offers','payment','tests','exam','pdf','attendance','schedule','profile','groups','messages','ustoz'].forEach(t => {
     const btn = document.getElementById(`stab-${t}`);
     const pnl = document.getElementById(`s-tab-${t}`);
     if (btn) btn.classList.toggle('active', t===tab);
     if (pnl) pnl.classList.toggle('active', t===tab);
   });
+  if (tab==='history')    renderStudentDailyAndBadges();
+  if (tab==='ustoz')      renderStudentUstozTab();
+  if (tab==='groups')     renderStudentGroupsTab();
+  if (tab==='messages')   renderStudentMessagesTab();
   if (tab==='exam')       renderStudentExamTab();
   if (tab==='pdf')        renderStudentPdfTab();
   if (tab==='attendance') renderStudentAttendanceTab();
@@ -8638,7 +9852,17 @@ function renderPeersGrid() {
   }
   // FINER faqat sinfdoshlarga -1 bera oladi
   const isFinerOnly = me.isFiner && !me.isCashier;
-  const classmates = DB.get(KEY_STUDENTS,[]).filter(s => s.teacherId === me.teacherId && s.groupId === me.groupId && s.id !== me.id);
+  const myGroupIds = Array.isArray(me.groupIds) ? [...me.groupIds] : [];
+  if (me.groupId && !myGroupIds.includes(me.groupId)) myGroupIds.push(me.groupId);
+  const classmates = DB.get(KEY_STUDENTS,[]).filter(s => {
+    if (s.id === me.id) return false;
+    if (myGroupIds.length > 0) {
+      const sGroupIds = Array.isArray(s.groupIds) ? [...s.groupIds] : [];
+      if (s.groupId && !sGroupIds.includes(s.groupId)) sGroupIds.push(s.groupId);
+      return myGroupIds.some(gid => sGroupIds.includes(gid));
+    }
+    return s.teacherId === me.teacherId && !s.groupId;
+  });
   const grid = document.getElementById('s-peers-grid');
 
   if (isFinerOnly) {
@@ -8649,7 +9873,7 @@ function renderPeersGrid() {
         const sc=calcScore(s.entries), scCls=sc>0?'pos':sc<0?'neg':'zero';
         const sel=s.id===selectedPeerId?'selected':'';
         return `<div class="peer-card ${sel}" onclick="selectPeer('${s.id}')">
-          <div class="peer-avatar">${s.name.charAt(0).toUpperCase()}</div>
+          <div class="peer-avatar ${s.photo ? 'has-photo' : ''}">${s.photo ? `<img src="${esc(s.photo)}" class="avatar-img" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />` : s.name.charAt(0).toUpperCase()}</div>
           <div class="peer-name">${esc(s.name)}</div>
           ${s.isCashier?`<span class="cashier-badge">${esc(s.cashierTitle||'Cashier')}</span>`:''}
           <div class="peer-score ${scCls}">${sc>=0?'+':''}${sc} ball</div>
@@ -8665,12 +9889,82 @@ function renderPeersGrid() {
     const sc=calcScore(s.entries), scCls=sc>0?'pos':sc<0?'neg':'zero';
     const sel=s.id===selectedPeerId?'selected':'';
     return `<div class="peer-card ${sel}" onclick="selectPeer('${s.id}')">
-      <div class="peer-avatar">${s.name.charAt(0).toUpperCase()}</div>
+      <div class="peer-avatar ${s.photo ? 'has-photo' : ''}">${s.photo ? `<img src="${esc(s.photo)}" class="avatar-img" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />` : s.name.charAt(0).toUpperCase()}</div>
       <div class="peer-name">${esc(s.name)}</div>
       ${s.isCashier ? `<span class="cashier-badge peer-badge">${esc(s.cashierTitle||'Cashier')}</span>` : '<span style="font-size:.7rem;color:var(--text-muted)">O\'quvchi</span>'}
       <div class="peer-score ${scCls}">${sc>=0?'+':''}${sc} ball</div>
     </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 function selectPeer(id) {
@@ -8953,6 +10247,76 @@ function renderHistory(entries, containerId, canDelete) {
   }).join('');
 }
 
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
+}
+
 // ============================================================
 //  UTILS
 // ============================================================
@@ -9091,14 +10455,16 @@ function openAdminDashboard() {
 }
 
 function switchAdminTab(tab) {
-  ['overview', 'teachers', 'reyting', 'groups', 'subs'].forEach(t => {
+  ['overview', 'points', 'teachers', 'reyting', 'groups', 'subs', 'broadcast', 'logs', 'users'].forEach(t => {
     const btn = document.getElementById(`adm-tab-${t}`);
     const pnl = document.getElementById(`adm-panel-${t}`);
     if (btn) btn.classList.toggle('active', t === tab);
     if (pnl) pnl.style.display = t === tab ? 'block' : 'none';
   });
 
-  if (tab === 'teachers') {
+  if (tab === 'points') {
+    renderAdminPointsPanel();
+  } else if (tab === 'teachers') {
     renderAdminTeachersMenu();
   } else if (tab === 'reyting') {
     renderAdminReyting();
@@ -9106,9 +10472,362 @@ function switchAdminTab(tab) {
     renderAdminGroupsView();
   } else if (tab === 'subs') {
     renderAdminSubsPanel();
+  } else if (tab === 'logs') {
+    renderAdminLogsPanel();
+  } else if (tab === 'users') {
+    renderAdminUsersPanel();
+  } else if (tab === 'broadcast') {
+    // static form
   } else {
     renderAdminOverview();
+    renderAdminOverviewChart();
   }
+}
+
+function renderAdminOverviewChart() {
+  const box = document.getElementById('adm-overview-chart');
+  if (!box) return;
+  const students = DB.get(KEY_STUDENTS, [])
+    .map(s => ({ name: s.name, score: calcScore(s.entries || []) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+  if (!students.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.82rem;">O'quvchilar yo'q</div>`;
+    return;
+  }
+  const maxSc = Math.max(...students.map(s => Math.abs(s.score)), 1);
+  box.innerHTML = students.map(s => {
+    const pct = Math.max(8, Math.round((Math.max(0, s.score) / maxSc) * 100));
+    return `<div style="display:flex;flex-direction:column;gap:4px;">
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;">
+        <span style="color:#e2e8f0;font-weight:600">${esc(s.name)}</span>
+        <span style="color:#38bdf8;font-weight:700">${s.score >= 0 ? '+' : ''}${s.score}</span>
+      </div>
+      <div style="height:8px;background:rgba(15,23,42,.8);border-radius:999px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:999px;"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function saveAdminSysSettings() {
+  const siteName = (document.getElementById('adm-sys-name')?.value || '').trim() || 'CASHIER';
+  const adminLabel = (document.getElementById('adm-sys-adminlabel')?.value || '').trim() || 'Admin';
+  const maxBall = parseInt(document.getElementById('adm-sys-maxball')?.value || '20', 10) || 20;
+  const coinRate = parseInt(document.getElementById('adm-sys-coinrate')?.value || '10', 10) || 10;
+  DB.set(KEY_SYS_SETTINGS, { siteName, adminLabel, maxBall, coinRate });
+  toast('Tizim sozlamalari saqlandi!', 'plus');
+}
+
+function sendAdminBroadcast() {
+  const target = document.getElementById('adm-bc-target')?.value || 'students';
+  const text = (document.getElementById('adm-bc-text')?.value || '').trim();
+  if (!text) { toast('Xabar matnini yozing!', 'error'); return; }
+  const notifs = DB.get(KEY_NOTIFICATIONS, []);
+  const now = new Date().toISOString();
+  let count = 0;
+  if (target === 'students' || target === 'all') {
+    DB.get(KEY_STUDENTS, []).forEach(s => {
+      notifs.unshift({ id: uid(), fromId: 'admin', fromName: 'Admin E\'lon', fromRole: 'admin', toId: s.id, toName: s.name, amount: 0, type: 'info', reason: text, date: now, read: false });
+      count++;
+    });
+  }
+  if (target === 'teachers' || target === 'all') {
+    DB.get(KEY_TEACHERS, []).forEach(t => {
+      notifs.unshift({ id: uid(), fromId: 'admin', fromName: 'Admin E\'lon', fromRole: 'admin', toId: t.id, toName: t.name, amount: 0, type: 'info', reason: text, date: now, read: false });
+      count++;
+    });
+  }
+  DB.set(KEY_NOTIFICATIONS, notifs);
+  document.getElementById('adm-bc-text').value = '';
+  toast(`E'lon ${count} ta foydalanuvchiga yuborildi!`, 'plus');
+}
+
+function renderAdminLogsPanel() {
+  const wrap = document.getElementById('adm-logs-list');
+  if (!wrap) return;
+  const logs = [];
+  DB.get(KEY_STUDENTS, []).forEach(s => {
+    (s.entries || []).slice(0, 10).forEach(e => {
+      logs.push({ date: e.date, text: `${e.givenByName || 'Tizim'} → ${s.name}: ${e.type==='plus'?'+':'-'}${e.amount} ball (${e.reason || ''})` });
+    });
+  });
+  DB.get(KEY_GROUP_INVITES, []).slice(0, 20).forEach(inv => {
+    logs.push({ date: inv.date, text: `Guruh taklifi: ${inv.teacherName} → ${inv.studentName} ("${inv.groupName}") [${inv.status}]` });
+  });
+  logs.sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (!logs.length) {
+    wrap.innerHTML = `<div style="color:var(--text-muted);font-size:.85rem;">Hozircha faollik jurnali bo'sh.</div>`;
+    return;
+  }
+  wrap.innerHTML = logs.slice(0, 50).map(l => `
+    <div style="background:rgba(30,41,59,.65);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.84rem;">
+      <span style="color:#e2e8f0">${esc(l.text)}</span>
+      <span style="color:var(--text-muted);font-size:.75rem;white-space:nowrap">${new Date(l.date).toLocaleString('uz-UZ')}</span>
+    </div>
+  `).join('');
+}
+
+function renderAdminUsersPanel() {
+  const wrap = document.getElementById('adm-users-list');
+  if (!wrap) return;
+  const q = (document.getElementById('adm-users-search')?.value || '').trim().toLowerCase();
+  const teachers = DB.get(KEY_TEACHERS, []).map(t => ({ ...t, _role: 'teacher' }));
+  const students = DB.get(KEY_STUDENTS, []).map(s => ({ ...s, _role: 'student' }));
+  let all = [...teachers, ...students];
+  if (q) all = all.filter(u => (u.name && u.name.toLowerCase().includes(q)) || (u.login && u.login.toLowerCase().includes(q)));
+  if (!all.length) {
+    wrap.innerHTML = `<div style="color:var(--text-muted);font-size:.85rem;">Foydalanuvchilar topilmadi.</div>`;
+    return;
+  }
+  wrap.innerHTML = all.map(u => `
+    <div style="background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#f1f5f9">${esc(u.name)}</strong>
+        <span style="font-size:.72rem;padding:3px 8px;border-radius:999px;background:${u._role==='teacher'?'rgba(99,102,241,.2)':'rgba(16,185,129,.2)'};color:${u._role==='teacher'?'#c7d2fe':'#6ee7b7'}">${u._role==='teacher'?"O'qituvchi":"O'quvchi"}</span>
+      </div>
+      <div style="font-size:.78rem;color:var(--text-muted)">Login: <strong style="color:#cbd5e1">${esc(u.login || u.code || '-')}</strong></div>
+      <button onclick="toggleAdminUserBlock('${u._role}','${u.id}')" style="margin-top:4px;padding:7px;border-radius:8px;border:none;font-weight:700;font-size:.78rem;cursor:pointer;background:${u.blocked?'rgba(16,185,129,.2)':'rgba(239,68,68,.2)'};color:${u.blocked?'#34d399':'#fca5a5'}">
+        <i class="fas fa-${u.blocked?'unlock':'ban'}"></i> ${u.blocked ? 'Blokdan chiqarish' : 'Bloklash'}
+      </button>
+    </div>
+  `).join('');
+}
+
+function toggleAdminUserBlock(role, id) {
+  const key = role === 'teacher' ? KEY_TEACHERS : KEY_STUDENTS;
+  const list = DB.get(key, []);
+  const u = list.find(x => x.id === id);
+  if (!u) return;
+  u.blocked = !u.blocked;
+  DB.set(key, list);
+  toast(`${u.name} ${u.blocked ? 'bloklandi' : 'blokdan chiqarildi'}`, u.blocked ? 'minus' : 'plus');
+  renderAdminUsersPanel();
+}
+
+function exportAdminCSV() {
+  const students = DB.get(KEY_STUDENTS, []);
+  const rows = [['Ism', 'Login', 'Ball', 'Unvon']];
+  students.forEach(s => {
+    rows.push([
+      `"${(s.name || '').replace(/"/g, '""')}"`,
+      `"${(s.login || s.code || '').replace(/"/g, '""')}"`,
+      calcScore(s.entries || []),
+      `"${(s.adminTitle || '').replace(/"/g, '""')}"`
+    ]);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cashier-students-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('Excel (CSV) fayli yuklab olindi!', 'plus');
+}
+
+function playNotifSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    gain.gain.value = 0.05;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.12);
+  } catch (e) {}
+}
+
+function toggleThemeMode() {
+  document.body.classList.toggle('light-mode');
+  const isLight = document.body.classList.contains('light-mode');
+  localStorage.setItem('csh_theme', isLight ? 'light' : 'dark');
+  toast(isLight ? 'Yorug\' rejim yoqildi' : 'Qorong\'i rejim yoqildi', 'info');
+}
+
+function copyParentViewLink() {
+  const st = typeof getCurrentStudentObj === 'function' ? getCurrentStudentObj() : null;
+  if (!st) return;
+  const url = `${location.origin}${location.pathname}?parent=${encodeURIComponent(st.id)}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(url);
+  toast('Ota-ona kuzatuv havolasi nusxalandi!', 'plus');
+}
+
+const I18N_DICT = {
+  uz: {
+    'tnav-students': "O'quvchilar", 'tnav-guruhlar': 'Guruhlar', 'tnav-pool': "O'quvchilar to'plami", 'tnav-reyting': 'Reyting',
+    'tnav-coins': 'Coin Reytingi', 'tnav-lessons': 'Darslar', 'tnav-offers': 'Mukofotlar', 'tnav-payments': "To'lov",
+    'tnav-tests': 'AI Testlar', 'tnav-exam': 'IMTIHON', 'tnav-pdf': 'PDF Export', 'tnav-attendance': 'Davomat', 'tnav-schedule': 'Dars jadvali',
+    'stab-history': 'Natijalarim', 'stab-coins': "Coin Bo'limi", 'stab-give': 'Ball Berish', 'stab-lessons': 'Darslar',
+    'stab-offers': 'Mukofotlar', 'stab-payment': "To'lov", 'stab-tests': 'AI Testlar', 'stab-exam': 'IMTIHON',
+    'stab-pdf': 'PDF Materiallar', 'stab-attendance': 'Davomatim', 'stab-schedule': 'Dars jadvali', 'stab-profile': 'Profil & ID',
+    'stab-groups': 'Guruhlar', 'stab-messages': 'Habarlar', 'stab-ustoz': 'Ustoz & Guruh',
+    'adm-tab-overview': 'Dashboard', 'adm-tab-points': "Ball Qo'yish", 'adm-tab-teachers': "O'qituvchilar",
+    'adm-tab-reyting': "O'quvchilar Reytingi", 'adm-tab-groups': 'Guruhlar (Ball Berish)', 'adm-tab-subs': 'Obunalar & Sozlamalar',
+    'adm-tab-broadcast': "E'lonlar", 'adm-tab-logs': 'Jurnal', 'adm-tab-users': 'Foydalanuvchilar & Zaxira'
+  },
+  ru: {
+    'tnav-students': 'Ученики', 'tnav-guruhlar': 'Группы', 'tnav-pool': 'База учеников', 'tnav-reyting': 'Рейтинг',
+    'tnav-coins': 'Рейтинг Coin', 'tnav-lessons': 'Уроки', 'tnav-offers': 'Награды', 'tnav-payments': 'Оплата',
+    'tnav-tests': 'AI Тесты', 'tnav-exam': 'ЭКЗАМЕН', 'tnav-pdf': 'PDF Экспорт', 'tnav-attendance': 'Посещаемость', 'tnav-schedule': 'Расписание',
+    'stab-history': 'Результаты', 'stab-coins': 'Монеты', 'stab-give': 'Дать баллы', 'stab-lessons': 'Уроки',
+    'stab-offers': 'Награды', 'stab-payment': 'Оплата', 'stab-tests': 'AI Тесты', 'stab-exam': 'ЭКЗАМЕН',
+    'stab-pdf': 'PDF Материалы', 'stab-attendance': 'Посещаемость', 'stab-schedule': 'Расписание', 'stab-profile': 'Профиль и ID',
+    'stab-groups': 'Группы', 'stab-messages': 'Сообщения', 'stab-ustoz': 'Учитель и Группа',
+    'adm-tab-overview': 'Дашборд', 'adm-tab-points': 'Баллы', 'adm-tab-teachers': 'Учителя',
+    'adm-tab-reyting': 'Рейтинг учеников', 'adm-tab-groups': 'Группы (Баллы)', 'adm-tab-subs': 'Подписки и Настройки',
+    'adm-tab-broadcast': 'Объявления', 'adm-tab-logs': 'Журнал', 'adm-tab-users': 'Пользователи и Бэкап'
+  },
+  en: {
+    'tnav-students': 'Students', 'tnav-guruhlar': 'Groups', 'tnav-pool': 'Student Pool', 'tnav-reyting': 'Leaderboard',
+    'tnav-coins': 'Coin Leaderboard', 'tnav-lessons': 'Lessons', 'tnav-offers': 'Rewards', 'tnav-payments': 'Payments',
+    'tnav-tests': 'AI Tests', 'tnav-exam': 'EXAM', 'tnav-pdf': 'PDF Export', 'tnav-attendance': 'Attendance', 'tnav-schedule': 'Schedule',
+    'stab-history': 'My Results', 'stab-coins': 'Coins', 'stab-give': 'Give Points', 'stab-lessons': 'Lessons',
+    'stab-offers': 'Rewards', 'stab-payment': 'Payment', 'stab-tests': 'AI Tests', 'stab-exam': 'EXAM',
+    'stab-pdf': 'PDF Materials', 'stab-attendance': 'Attendance', 'stab-schedule': 'Schedule', 'stab-profile': 'Profile & ID',
+    'stab-groups': 'Groups', 'stab-messages': 'Messages', 'stab-ustoz': 'Teacher & Group',
+    'adm-tab-overview': 'Dashboard', 'adm-tab-points': 'Points', 'adm-tab-teachers': 'Teachers',
+    'adm-tab-reyting': 'Leaderboard', 'adm-tab-groups': 'Groups (Points)', 'adm-tab-subs': 'Subscriptions & Settings',
+    'adm-tab-broadcast': 'Announcements', 'adm-tab-logs': 'Logs', 'adm-tab-users': 'Users & Backup'
+  }
+};
+
+function setAppLang(lang) {
+  localStorage.setItem('csh_lang', lang);
+  const dict = I18N_DICT[lang] || I18N_DICT.uz;
+  Object.keys(dict).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const icon = el.querySelector('i');
+    const iconHtml = icon ? icon.outerHTML + ' ' : '';
+    const badge = el.querySelector('.pay-nav-badge, .ai-nav-badge');
+    const badgeHtml = badge ? ' ' + badge.outerHTML : '';
+    el.innerHTML = iconHtml + dict[id] + badgeHtml;
+  });
+  const phMap = {
+    uz: "Ism yoki username bo'yicha qidirish...",
+    ru: "Поиск по имени или логину...",
+    en: "Search by name or username..."
+  };
+  const ss = document.getElementById('student-search');
+  if (ss) ss.placeholder = phMap[lang] || phMap.uz;
+  const txtMap = {
+    uz: { "Jami o'quvchi": "Jami o'quvchi", "Всего учеников": "Jami o'quvchi", "Total students": "Jami o'quvchi", "Darslar": "Darslar", "Уроки": "Darslar", "Lessons": "Darslar", "Lider": "Lider", "Лидер": "Lider", "Leader": "Lider", "O'quvchilar": "O'quvchilar", "Ученики": "O'quvchilar", "Students": "O'quvchilar", "Guruhlar": "Guruhlar", "Группы": "Guruhlar", "Groups": "Guruhlar" },
+    ru: { "Jami o'quvchi": "Всего учеников", "Total students": "Всего учеников", "Darslar": "Уроки", "Lessons": "Уроки", "Lider": "Лидер", "Leader": "Лидер", "O'quvchilar": "Ученики", "Students": "Ученики", "Guruhlar": "Группы", "Groups": "Группы" },
+    en: { "Jami o'quvchi": "Total students", "Всего учеников": "Total students", "Darslar": "Lessons", "Уроки": "Lessons", "Lider": "Leader", "Лидер": "Leader", "O'quvchilar": "Students", "Ученики": "Students", "Guruhlar": "Groups", "Группы": "Groups" }
+  }[lang] || {};
+  document.querySelectorAll('.stat-body label, .page-title, .btn-add-student').forEach(el => {
+    const t = el.textContent.trim();
+    if (txtMap[t]) {
+      const icon = el.querySelector('i');
+      el.innerHTML = (icon ? icon.outerHTML + ' ' : '') + txtMap[t];
+    }
+  });
+  toast(`Til o'zgartirildi: ${lang.toUpperCase()}`, 'info');
+}
+
+function exportAdminBackup() {
+  const data = {
+    exportedAt: new Date().toISOString(),
+    teachers: DB.get(KEY_TEACHERS, []),
+    students: DB.get(KEY_STUDENTS, []),
+    groups: DB.get(KEY_GROUPS, []),
+    groupInvites: DB.get(KEY_GROUP_INVITES, [])
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cashier-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('Zaxira fayli yuklab olindi!', 'plus');
+}
+
+function renderAdminPointsPanel() {
+  const students = DB.get(KEY_STUDENTS, []);
+  const teachers = DB.get(KEY_TEACHERS, []);
+  const stSel = document.getElementById('adm-pt-student');
+  const tcSel = document.getElementById('adm-pt-teacher');
+  const titleSel = document.getElementById('adm-title-student');
+  if (stSel) {
+    stSel.innerHTML = students.length
+      ? students.map(s => `<option value="${s.id}">${esc(s.name)} (${calcScore(s.entries||[])} ball)</option>`).join('')
+      : '<option value="">O\'quvchilar yo\'q</option>';
+  }
+  if (titleSel) {
+    titleSel.innerHTML = students.length
+      ? students.map(s => `<option value="${s.id}">${esc(s.name)}${s.adminTitle ? ' — ' + esc(s.adminTitle) : ''}</option>`).join('')
+      : '<option value="">O\'quvchilar yo\'q</option>';
+  }
+  if (tcSel) {
+    tcSel.innerHTML = teachers.length
+      ? teachers.map(t => `<option value="${t.id}">${esc(t.name)} (${t.score || 0} ball)</option>`).join('')
+      : '<option value="">O\'qituvchilar yo\'q</option>';
+  }
+}
+
+function adminGiveStudentTitle() {
+  const sid = document.getElementById('adm-title-student')?.value || '';
+  const title = document.getElementById('adm-title-select')?.value || '';
+  if (!sid) { toast('Avval o\'quvchini tanlang!', 'error'); return; }
+  const students = DB.get(KEY_STUDENTS, []);
+  const st = students.find(s => s.id === sid);
+  if (!st) return;
+  st.adminTitle = title;
+  DB.set(KEY_STUDENTS, students);
+  toast(title ? `${st.name}ga "${title}" unvoni berildi!` : `${st.name}dan unvon olib tashlandi`, title ? 'plus' : 'info');
+  renderAdminPointsPanel();
+}
+
+function adminGivePoints(role, type) {
+  const isStudent = role === 'student';
+  const sel = document.getElementById(isStudent ? 'adm-pt-student' : 'adm-pt-teacher');
+  const amtEl = document.getElementById(isStudent ? 'adm-pt-student-amount' : 'adm-pt-teacher-amount');
+  const rsnEl = document.getElementById(isStudent ? 'adm-pt-student-reason' : 'adm-pt-teacher-reason');
+  const targetId = sel ? sel.value : '';
+  const amount = parseInt(amtEl ? amtEl.value : '0', 10) || 0;
+  const reason = (rsnEl ? rsnEl.value : '').trim() || 'Admin tomonidan';
+  if (!targetId) { toast('Avval foydalanuvchini tanlang!', 'error'); return; }
+  if (amount <= 0) { toast('Ball 0 dan katta bo\'lishi kerak!', 'error'); return; }
+
+  if (isStudent) {
+    const students = DB.get(KEY_STUDENTS, []);
+    const st = students.find(s => s.id === targetId);
+    if (!st) return;
+    st.entries = st.entries || [];
+    st.entries.unshift({
+      id: uid(),
+      reason,
+      amount,
+      type,
+      date: new Date().toISOString(),
+      givenBy: 'admin',
+      givenByName: (DB.get(KEY_SYS_SETTINGS, {}).adminLabel || 'Admin'),
+      role: 'admin'
+    });
+    DB.set(KEY_STUDENTS, students);
+    toast(`${st.name}ga ${type === 'plus' ? '+' : '-'}${amount} ball berildi!`, type);
+  } else {
+    const teachers = DB.get(KEY_TEACHERS, []);
+    const tc = teachers.find(t => t.id === targetId);
+    if (!tc) return;
+    tc.score = (Number(tc.score) || 0) + (type === 'plus' ? amount : -amount);
+    tc.entries = tc.entries || [];
+    tc.entries.unshift({
+      id: uid(),
+      reason,
+      amount,
+      type,
+      date: new Date().toISOString(),
+      givenBy: 'admin'
+    });
+    DB.set(KEY_TEACHERS, teachers);
+    toast(`${tc.name}ga ${type === 'plus' ? '+' : '-'}${amount} ball berildi!`, type);
+  }
+  if (rsnEl) rsnEl.value = '';
+  renderAdminPointsPanel();
+  renderAdminDashboard();
 }
 
 function renderAdminDashboard() {
@@ -9133,6 +10852,7 @@ function renderAdminDashboard() {
 // 1. OVERVIEW
 // ============================================================
 function renderAdminOverview() {
+  if (typeof renderAdminOverviewChart === 'function') renderAdminOverviewChart();
   const teachers = DB.get(KEY_TEACHERS, []);
   const students = DB.get(KEY_STUDENTS, []);
   const groups   = DB.get(KEY_GROUPS,   []);
@@ -9168,6 +10888,76 @@ function renderAdminOverview() {
         <div class="adm-ov-arrow"><i class="fas fa-chevron-right"></i></div>
       </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 function selectTeacherFromOverview(teacherId) {
@@ -9476,6 +11266,76 @@ function renderAdminReyting() {
   }).join('');
 }
 
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
+}
+
 // ============================================================
 // 4. GURUHLAR BO'LIMI VA ADMINNING GURUHGA BALL BERISHI
 // ============================================================
@@ -9545,6 +11405,76 @@ function renderAdminGroupsView() {
         </div>
       </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 // Modalni ochish
@@ -9768,6 +11698,76 @@ function renderTeacherNotificationsList() {
         </div>
       </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 function clearTeacherNotifications() {
@@ -10406,6 +12406,76 @@ function renderStudentCoinHistory(student) {
         </div>
       </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 // Teacher Coin Leaderboard
@@ -11855,6 +13925,76 @@ function renderStudentTestsTab() {
         </div>
       </div>`;
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 }
 
 function startStudentTest(testId) {
@@ -13418,6 +15558,76 @@ window.renderAttendanceStudentsList = function() {
         '<option value="kelmadi">❌ Kelmadi (-10 ball)</option>' +
       '</select></div>';
   }).join('');
+}
+
+function renderStudentGroupChatInit(myGroups) {
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  if (prev && myGroups.some(g => g.id === prev)) sel.value = prev;
+  renderStudentGroupChat();
+}
+
+function renderStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const box = document.getElementById('s-chat-messages');
+  if (!sel || !box) return;
+  const gid = sel.value;
+  const msgs = DB.get(KEY_GROUP_CHAT, []).filter(m => m.groupId === gid).slice(-30);
+  if (!msgs.length) {
+    box.innerHTML = `<div style="color:var(--text-muted);font-size:.8rem;text-align:center;padding:12px;">Hali xabarlar yo'q</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="background:rgba(15,23,42,.6);border-radius:9px;padding:7px 10px;font-size:.82rem;">
+      <strong style="color:${m.senderRole==='teacher'?'#fbbf24':'#60a5fa'}">${esc(m.senderName)}:</strong>
+      <span style="color:#e2e8f0">${esc(m.text)}</span>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendStudentGroupChat() {
+  const sel = document.getElementById('s-chat-group-sel');
+  const inp = document.getElementById('s-chat-input');
+  const st = getCurrentStudentObj();
+  if (!sel || !inp || !st) return;
+  const text = inp.value.trim();
+  if (!text || !sel.value) return;
+  const msgs = DB.get(KEY_GROUP_CHAT, []);
+  msgs.push({ id: uid(), groupId: sel.value, senderName: st.name, senderRole: 'student', text, date: new Date().toISOString() });
+  DB.set(KEY_GROUP_CHAT, msgs);
+  inp.value = '';
+  renderStudentGroupChat();
+}
+
+function submitStudentHomework() {
+  const st = getCurrentStudentObj();
+  const title = (document.getElementById('s-hw-title')?.value || '').trim();
+  const note = (document.getElementById('s-hw-note')?.value || '').trim();
+  const sel = document.getElementById('s-chat-group-sel');
+  if (!st || !title) { toast('Vazifa mavzusini yozing!', 'error'); return; }
+  const hws = DB.get(KEY_HOMEWORK, []);
+  hws.unshift({ id: uid(), studentId: st.id, studentName: st.name, groupId: sel ? sel.value : (st.groupId || ''), title, note, status: 'pending', score: 0, date: new Date().toISOString() });
+  DB.set(KEY_HOMEWORK, hws);
+  document.getElementById('s-hw-title').value = '';
+  document.getElementById('s-hw-note').value = '';
+  toast('Uyga vazifa yuborildi!', 'plus');
+  renderStudentHomeworkList();
+}
+
+function renderStudentHomeworkList() {
+  const st = getCurrentStudentObj();
+  const box = document.getElementById('s-hw-list');
+  if (!st || !box) return;
+  const hws = DB.get(KEY_HOMEWORK, []).filter(h => h.studentId === st.id).slice(0, 10);
+  box.innerHTML = hws.map(h => `
+    <div style="background:rgba(15,23,42,.6);border-radius:8px;padding:7px 10px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#e2e8f0">${esc(h.title)}</span>
+      <span style="font-weight:700;color:${h.status==='graded'?'#34d399':'#fbbf24'}">${h.status==='graded' ? '+'+h.score+' ball' : 'Kutilmoqda'}</span>
+    </div>
+  `).join('');
 };
 
 window.renderTeacherAttendanceTab = function() {
