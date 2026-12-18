@@ -349,7 +349,7 @@ img {
   padding-top:14px; border-top:1px solid var(--border);
 }
 .sc-score {
-  font-size:1.6rem; font-weight:800; line-height:1;
+  font-size:1.6rem; font-weight:800; line-height:1; white-space:nowrap; flex-shrink:0;
 }
 .sc-score.pos { color:var(--plus); }
 .sc-score.neg { color:var(--minus); }
@@ -8156,8 +8156,9 @@ const KEY_HOMEWORK = 'csh_homework'; // [{id, studentId, studentName, groupId, t
 const KEY_SYS_SETTINGS = 'csh_sys_settings'; // {siteName, maxBall, coinRate}
 function calcGroupScore(st, groupId) {
   if (!st || !Array.isArray(st.entries)) return 0;
+  const isPrimaryOrSingle = st.groupId === groupId || (!st.groupId && Array.isArray(st.groupIds) && st.groupIds.length === 1 && st.groupIds[0] === groupId);
   return st.entries
-    .filter(e => e.groupId === groupId)
+    .filter(e => e.groupId === groupId || (!e.groupId && isPrimaryOrSingle))
     .reduce((sum, e) => sum + (e.type === 'plus' ? (Number(e.amount)||0) : -(Number(e.amount)||0)), 0);
 }
 let currentGroupId       = null;
@@ -8241,9 +8242,9 @@ function renderGroupsGrid() {
     return;
   }
 
-  const allStudents = getMyStudents();
+  const allStudents = DB.get(KEY_STUDENTS, []);
   grid.innerHTML = groups.map(g => {
-    const members = allStudents.filter(s => s.groupId === g.id);
+    const members = allStudents.filter(s => s.groupId === g.id || (Array.isArray(s.groupIds) && s.groupIds.includes(g.id)));
     const leader  = members.length
       ? [...members].sort((a, b) => calcScore(b.entries) - calcScore(a.entries))[0]
       : null;
@@ -8374,7 +8375,7 @@ function closeGroupDetail() {
 }
 
 function renderGroupDetail() {
-  const members = getMyStudents().filter(s => s.groupId === currentGroupId);
+  const members = DB.get(KEY_STUDENTS, []).filter(s => s.groupId === currentGroupId || (Array.isArray(s.groupIds) && s.groupIds.includes(currentGroupId)));
   const countEl = document.getElementById('gd-count');
   if (countEl) countEl.textContent = `${members.length} o'quvchi`;
 }
@@ -10330,7 +10331,14 @@ function genCode() {
   return code;
 }
 function calcScore(entries=[]) { return entries.reduce((sum,e)=>e.type==='plus'?sum+e.amount:sum-e.amount,0); }
-function getMyStudents()    { return DB.get(KEY_STUDENTS,[]).filter(s=>s.teacherId===currentTeacherId); }
+function getMyStudents() {
+  const myGroupIds = new Set(DB.get(KEY_GROUPS,[]).filter(g=>g.teacherId===currentTeacherId).map(g=>g.id));
+  return DB.get(KEY_STUDENTS,[]).filter(s=>
+    s.teacherId===currentTeacherId ||
+    myGroupIds.has(s.groupId) ||
+    (Array.isArray(s.groupIds) && s.groupIds.some(gid=>myGroupIds.has(gid)))
+  );
+}
 function getStudentById(id) { return DB.get(KEY_STUDENTS,[]).find(s=>s.id===id)||null; }
 function val(id)            { return (document.getElementById(id)?.value||'').trim(); }
 function esc(s) {
@@ -11053,8 +11061,9 @@ function renderAdminTeacherDetail(teacherId) {
   const students = DB.get(KEY_STUDENTS, []).filter(s => s.teacherId === teacher.id);
   const subjText = getSubjectText(teacher, true);
 
+  const allStudents = DB.get(KEY_STUDENTS, []);
   const groupsContent = groups.length ? groups.map(g => {
-    const gStudents = students.filter(s => s.groupId === g.id);
+    const gStudents = allStudents.filter(s => s.groupId === g.id || (Array.isArray(s.groupIds) && s.groupIds.includes(g.id)));
     return `
       <div class="adm-group-card">
         <div class="adm-group-head">
@@ -11076,7 +11085,7 @@ function renderAdminTeacherDetail(teacherId) {
       <i class="fas fa-info-circle"></i> Bu o'qituvchi hali guruh ochmagan.
     </div>`;
 
-  const noGroupStudents = students.filter(s => !s.groupId);
+  const noGroupStudents = students.filter(s => !s.groupId && (!Array.isArray(s.groupIds) || !s.groupIds.length));
   const noGroupContent = noGroupStudents.length ? `
     <div class="adm-group-card" style="border-color:rgba(239,68,68,.3)">
       <div class="adm-group-head" style="background:rgba(239,68,68,.05)">
