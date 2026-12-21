@@ -1,6 +1,7 @@
-const CACHE_NAME = 'cashiercrm-v1';
+const CACHE_NAME = 'cashiercrm-v2';
 const PRECACHE_URLS = [
   '/',
+  '/cashier.html',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',

@@ -434,6 +434,256 @@ app.post('/api/tg/notify', async (req, res) => {
   res.json({ ok: true, sent: chatIds.length });
 });
 
+// Helper: check if student paid for month (supports both Array and Object shapes)
+function isPaidForMonthServer(payments, studentId, monthKey, st) {
+  if (Array.isArray(payments)) {
+    const rec = payments.find(p => p && p.studentId === studentId && p.month === monthKey);
+    return Boolean((rec && rec.paid) || (st && st.paid));
+  }
+  if (payments && typeof payments === 'object') {
+    const rec = payments[`${studentId}_${monthKey}`] || payments[`${studentId}__${monthKey}`] || (payments[studentId] && payments[studentId][monthKey]) || null;
+    return Boolean((rec && rec.paid) || (st && st.paid));
+  }
+  return Boolean(st && st.paid);
+}
+
+function getIsoWeekKey(d) {
+  const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+  const wk = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+  return `${dt.getUTCFullYear()}-W${String(wk).padStart(2, '0')}`;
+}
+
+function scheduleMatchesToday(daysStr, dayIndex) {
+  if (!daysStr) return false;
+  const s = String(daysStr).toLowerCase();
+  if (s.includes('har kuni') || s.includes('every')) return true;
+  const map = [
+    ['yak', 'sun'],
+    ['du', 'mon'],
+    ['se', 'tue'],
+    ['cho', 'wed'],
+    ['pay', 'thu', 'pa'],
+    ['ju', 'fri'],
+    ['sha', 'sat', 'sh']
+  ];
+  const tokens = map[dayIndex] || [];
+  return tokens.some(tok => {
+    const re = new RegExp(`(^|[^a-zа-я])${tok}`, 'i');
+    return re.test(s);
+  });
+}
+
+async function sendWeeklyTelegramReports(force = false) {
+  const links = await getKvJson('csh_tg_links', {});
+  const students = await getKvJson('csh_students', []);
+  const groups = await getKvJson('csh_groups', []);
+  const attendance = await getKvJson('csh_attendance', []);
+  const payments = await getKvJson('csh_payments', []);
+  const now = new Date();
+  const weekAgoMs = now.getTime() - 7 * 86400000;
+  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+  const scoreOf = (st) => Array.isArray(st.entries)
+    ? st.entries.reduce((sum, e) => sum + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0)
+    : (Number(st.score) || 0);
+
+  let sentCount = 0;
+  for (const st of students) {
+    const chatIds = Array.isArray(links[st.id]) ? links[st.id] : [];
+    if (!chatIds.length) continue;
+
+    const total = scoreOf(st);
+    const weeklyDelta = Array.isArray(st.entries)
+      ? st.entries.filter(e => e && e.date && new Date(e.date).getTime() >= weekAgoMs)
+          .reduce((sum, e) => sum + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0)
+      : 0;
+
+    const pool = st.groupId
+      ? students.filter(x => x.groupId === st.groupId || (Array.isArray(x.groupIds) && x.groupIds.includes(st.groupId)))
+      : students.filter(x => x.teacherId === st.teacherId);
+    const ranked = [...pool].sort((a, b) => scoreOf(b) - scoreOf(a));
+    const rank = Math.max(1, ranked.findIndex(x => x.id === st.id) + 1);
+    const grp = groups.find(g => g.id === st.groupId);
+
+    const weekAtt = attendance.filter(r => r && r.studentId === st.id && r.date && new Date(r.date).getTime() >= weekAgoMs);
+    const present = weekAtt.filter(r => r.status === 'keldi' || r.status === 'sababli').length;
+    const attPct = weekAtt.length ? Math.round((present / weekAtt.length) * 100) : 100;
+    const isPaid = isPaidForMonthServer(payments, st.id, monthKey, st);
+
+    const msg =
+      `📊 <b>Haftalik Hisobot — ${st.name}</b>\n` +
+      (grp ? `👥 Guruh: <b>${grp.name}</b>\n` : '') +
+      `━━━━━━━━━━━━━━━\n` +
+      `📈 Bu hafta: <b>${weeklyDelta >= 0 ? '+' : ''}${weeklyDelta} ball</b>\n` +
+      `⭐ Jami ball: <b>${total}</b>\n` +
+      `🏆 Reyting o'rni: <b>${rank}-o'rin / ${ranked.length}</b>\n` +
+      `📅 Davomat (7 kun): <b>${attPct}%</b> (${weekAtt.length} dars)\n` +
+      `💳 To'lov (${monthKey}): <b>${isPaid ? "✅ To'langan" : "❗ To'lanmagan"}</b>\n` +
+      `━━━━━━━━━━━━━━━\n` +
+      `🔥 Streak: ${st.streak || 0} kun`;
+
+    for (const chatId of chatIds) {
+      await tgApi('sendMessage', { chat_id: chatId, text: msg, parse_mode: 'HTML' });
+      sentCount++;
+    }
+  }
+  const meta = await getKvJson('csh_tg_meta', {});
+  meta.lastWeeklyReportKey = getIsoWeekKey(now);
+  meta.lastWeeklyReportAt = now.toISOString();
+  meta.lastWeeklyReportSent = sentCount;
+  await setKvJson('csh_tg_meta', meta);
+  return { ok: true, sent: sentCount, force };
+}
+
+async function sendPaymentRemindersTelegram() {
+  const links = await getKvJson('csh_tg_links', {});
+  const students = await getKvJson('csh_students', []);
+  const payments = await getKvJson('csh_payments', []);
+  const now = new Date();
+  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  let sent = 0;
+
+  for (const st of students) {
+    const chatIds = Array.isArray(links[st.id]) ? links[st.id] : [];
+    if (!chatIds.length) continue;
+    if (isPaidForMonthServer(payments, st.id, monthKey, st)) continue;
+    const msg =
+      `💳 <b>To'lov Eslatmasi</b>\n` +
+      `👤 O'quvchi: <b>${st.name}</b>\n` +
+      `📅 Oy: <b>${monthKey}</b>\n` +
+      `⚠️ Ushbu oy uchun to'lov hali tasdiqlanmagan. Iltimos, o'qituvchi bilan bog'laning.`;
+    for (const chatId of chatIds) {
+      await tgApi('sendMessage', { chat_id: chatId, text: msg, parse_mode: 'HTML' });
+      sent++;
+    }
+  }
+  const meta = await getKvJson('csh_tg_meta', {});
+  meta.lastPaymentReminderDate = now.toISOString().slice(0, 10);
+  await setKvJson('csh_tg_meta', meta);
+  return { ok: true, sent };
+}
+
+app.get('/api/tg/status', async (req, res) => {
+  try {
+    const links = await getKvJson('csh_tg_links', {});
+    const meta = await getKvJson('csh_tg_meta', {});
+    const settings = await getKvJson('csh_tg_settings', {
+      weeklyEnabled: true,
+      weeklyDay: 0,
+      weeklyHour: 19,
+      lessonReminderEnabled: true,
+      paymentReminderEnabled: true,
+      paymentReminderDay: 25
+    });
+    const linkedStudents = Object.keys(links).filter(k => Array.isArray(links[k]) && links[k].length > 0).length;
+    res.json({ ok: true, linkedStudents, meta, settings });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+app.post('/api/tg/send-weekly-now', async (req, res) => {
+  try {
+    const out = await sendWeeklyTelegramReports(true);
+    res.json(out);
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+app.post('/api/tg/send-payment-reminders-now', async (req, res) => {
+  try {
+    const out = await sendPaymentRemindersTelegram();
+    res.json(out);
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+function startTelegramScheduler() {
+  const tick = async () => {
+    try {
+      const settings = await getKvJson('csh_tg_settings', {
+        weeklyEnabled: true,
+        weeklyDay: 0,
+        weeklyHour: 19,
+        lessonReminderEnabled: true,
+        paymentReminderEnabled: true,
+        paymentReminderDay: 25
+      });
+      const meta = await getKvJson('csh_tg_meta', {});
+      const now = new Date();
+      const todayKey = now.toISOString().slice(0, 10);
+
+      // 1) Weekly parent report (Friday=5 or Sunday=0, configurable hour)
+      if (settings.weeklyEnabled !== false) {
+        const targetDay = Number(settings.weeklyDay ?? 0);
+        const targetHour = Number(settings.weeklyHour ?? 19);
+        const wkKey = getIsoWeekKey(now);
+        if (now.getDay() === targetDay && now.getHours() >= targetHour && meta.lastWeeklyReportKey !== wkKey) {
+          await sendWeeklyTelegramReports(false);
+        }
+      }
+
+      // 2) Payment due reminder (once a day from paymentReminderDay)
+      if (settings.paymentReminderEnabled !== false) {
+        const remDay = Number(settings.paymentReminderDay ?? 25);
+        if (now.getDate() >= remDay && now.getHours() >= 10 && meta.lastPaymentReminderDate !== todayKey) {
+          await sendPaymentRemindersTelegram();
+        }
+      }
+
+      // 3) Lesson reminder ~1 hour before start
+      if (settings.lessonReminderEnabled !== false) {
+        const schedule = await getKvJson('csh_schedule', []);
+        const students = await getKvJson('csh_students', []);
+        const links = await getKvJson('csh_tg_links', {});
+        const sentMap = (meta.lastLessonReminders && meta.lastLessonReminders.date === todayKey)
+          ? meta.lastLessonReminders.ids || {}
+          : {};
+        let changed = false;
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+
+        for (const item of schedule) {
+          if (!item || !item.time || !scheduleMatchesToday(item.days, now.getDay())) continue;
+          const m = String(item.time).match(/(\d{1,2}):(\d{2})/);
+          if (!m) continue;
+          const lessonMin = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+          const diff = lessonMin - nowMin;
+          const key = item.id || `${item.groupId}_${item.time}`;
+          if (diff >= 50 && diff <= 65 && !sentMap[key]) {
+            const targets = students.filter(s =>
+              (!item.groupId || s.groupId === item.groupId || (Array.isArray(s.groupIds) && s.groupIds.includes(item.groupId)))
+            );
+            for (const st of targets) {
+              const chatIds = Array.isArray(links[st.id]) ? links[st.id] : [];
+              for (const chatId of chatIds) {
+                await tgApi('sendMessage', {
+                  chat_id: chatId,
+                  text: `⏰ <b>Dars Eslatmasi (1 soat qoldi)</b>\n👥 Guruh: <b>${item.groupName || 'Dars'}</b>\n🕐 Vaqt: <b>${item.time}</b>${item.room ? `\n🚪 Xona: <b>${item.room}</b>` : ''}`,
+                  parse_mode: 'HTML'
+                });
+              }
+            }
+            sentMap[key] = true;
+            changed = true;
+          }
+        }
+        if (changed) {
+          meta.lastLessonReminders = { date: todayKey, ids: sentMap };
+          await setKvJson('csh_tg_meta', meta);
+        }
+      }
+    } catch (e) {}
+  };
+  setTimeout(tick, 15000);
+  setInterval(tick, 5 * 60 * 1000);
+  console.log('⏰ Telegram avto-hisobot va eslatmalar rejalashtiruvchisi ishga tushdi!');
+}
+
 function startTelegramBot() {
   if (!TELEGRAM_BOT_TOKEN) return;
   let offset = 0;
@@ -496,8 +746,22 @@ function startTelegramBot() {
               } else {
                 const lines = myGroups.map(g => {
                   const tc = teachers.find(t => t.id === g.teacherId);
+                  const isPrimaryGroup = st.groupId === g.id;
+                  const isSameTeacher = !g.teacherId || !st.teacherId || st.teacherId === g.teacherId;
+                  const teacherGroupIds = g.teacherId
+                    ? allGroups.filter(gr => gr.teacherId === g.teacherId).map(gr => gr.id)
+                    : [];
+                  const isSingleSameTeacherGroup = isSameTeacher && !st.groupId && Array.isArray(st.groupIds) &&
+                    st.groupIds.filter(gid => teacherGroupIds.includes(gid)).length === 1 &&
+                    st.groupIds.includes(g.id);
+                  const allowUntaggedPrimary = (isPrimaryGroup && isSameTeacher) || isSingleSameTeacherGroup;
                   const gScore = Array.isArray(st.entries)
-                    ? st.entries.filter(e => e.groupId === g.id).reduce((s, e) => s + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0)
+                    ? st.entries.filter(e => {
+                        if (!e) return false;
+                        if (e.groupId) return e.groupId === g.id;
+                        if (g.teacherId && e.role === 'teacher' && e.givenBy && e.givenBy !== g.teacherId) return false;
+                        return allowUntaggedPrimary;
+                      }).reduce((s, e) => s + (e.type === 'plus' ? Number(e.amount || 0) : -Number(e.amount || 0)), 0)
                     : 0;
                   return `• <b>${g.name}</b> (Ustoz: ${tc ? tc.name : 'Ustoz'}) — <b>${gScore >= 0 ? '+' : ''}${gScore} ball</b>`;
                 }).join('\n');
@@ -596,4 +860,5 @@ app.get('*', (req, res) => {
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   startTelegramBot();
+  startTelegramScheduler();
 });
